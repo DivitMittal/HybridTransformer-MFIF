@@ -3,11 +3,11 @@
     "OS-nixCfg": {
       "flake": false,
       "locked": {
-        "lastModified": 1753560109,
-        "narHash": "sha256-BHlvJ3s7U4azEmPAEFWrAnnhvfwDR96OGy2SmrKTv0I=",
+        "lastModified": 1753607168,
+        "narHash": "sha256-9qNiUNyom+aLTkG3pEsBt+6CqukdcYOAomDX4OAtCTk=",
         "owner": "DivitMittal",
         "repo": "OS-nixCfg",
-        "rev": "66bd5f6bb3e2ab8baaadf5848721784d65ee5c32",
+        "rev": "4d0c3c816a5f338437ac120b667978d3814ea384",
         "type": "github"
       },
       "original": {
