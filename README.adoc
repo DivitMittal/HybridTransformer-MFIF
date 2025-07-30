@@ -6,8 +6,8 @@
 :icons: font
 :imagesdir: docs/images
 
-image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-check.yml/badge.svg[Nix Flake Check, link="https://github.com/DivitMittal/MFIF/actions/workflows/flake-check.yml"]
-image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-lock-update.yml/badge.svg[Flake Lock Update, link="https://github.com/DivitMittal/MFIF/actions/workflows/flake-lock-update.yml"]
+image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-check.yml/badge.svg[Nix Flake Check, link="https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-check.yml"]
+image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-lock-update.yml/badge.svg[Flake Lock Update, link="https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-lock-update.yml"]
 
 == Overview
 
@@ -84,8 +84,8 @@ Ensure you have Nix installed with Flakes enabled:
 
 [source,bash]
 ----
-git clone https://github.com/DivitMittal/MFIF.git
-cd MFIF
+git clone https://github.com/DivitMittal/HybridTransformer-MFIF.git
+cd HybridTransformer-MFIF
 nix develop
 ----
 
@@ -228,7 +228,7 @@ The implementation includes novel metrics specifically designed for transformer-
 == File Structure
 
 ----
-MFIF/
+HybridTransformer-MFIF/
 ├── scripts/
 │   ├── model.py          # Hybrid architecture implementation
 │   ├── data_loader.py    # Lytro dataset handling with augmentation
