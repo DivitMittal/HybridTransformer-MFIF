@@ -1,0 +1,350 @@
+= Focal Transformer & CrossViT Hybrid for Multi-Focal Image Fusion
+
+:toc: left
+:toclevels: 4
+:source-highlighter: rouge
+:icons: font
+:imagesdir: docs/images
+
+image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-check.yml/badge.svg[Nix Flake Check, link="https://github.com/DivitMittal/MFIF/actions/workflows/flake-check.yml"]
+image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-lock-update.yml/badge.svg[Flake Lock Update, link="https://github.com/DivitMittal/MFIF/actions/workflows/flake-lock-update.yml"]
+
+== Overview
+
+This repository implements a novel *Focal Transformer & CrossViT Hybrid* architecture for Multi-Focal Image Fusion (MFIF) on the Lytro dataset. The approach combines the strengths of both vision transformers to achieve state-of-the-art fusion quality through:
+
+* *Focal Modulation*: Adaptive spatial attention mechanism for enhanced feature extraction
+* *Cross-ViT Architecture*: Multi-scale cross-attention between near and far focus images
+* *Advanced Loss Functions*: Combination of perceptual, structural, and focus-aware losses
+* *Comprehensive Evaluation*: Multiple metrics including PSNR, SSIM, VIF, QABF, and custom fusion quality measures
+
+This is a research-oriented implementation designed for deep learning practitioners working on computer vision, image fusion, and transformer architectures.
+
+== Architecture
+
+=== Focal Transformer Components
+
+The Focal Transformer brings several innovative features to multi-focal image fusion:
+
+* *Focal Modulation*: Multi-scale spatial attention with learnable focal windows
+* *Hierarchical Processing*: Progressive feature refinement through transformer blocks
+* *Adaptive Focus*: Dynamic attention based on image content
+
+=== CrossViT Components
+
+The CrossViT integration enables effective cross-modal feature interaction:
+
+* *Cross-Attention*: Direct feature interaction between input images
+* *Multi-Scale Processing*: Different patch sizes for varied receptive fields
+* *Feature Fusion*: Learned combination of complementary information
+
+=== Hybrid Integration
+
+The novel hybrid approach combines both architectures:
+
+* *Sequential Processing*: CrossViT → Focal Transformer pipeline
+* *Feature Enhancement*: Residual connections and layer normalization
+* *End-to-End Training*: Joint optimization of all components
+
+=== Model Configuration
+
+[source,python]
+----
+model = FocalCrossViTHybrid(
+    img_size=224,           # Input image size
+    patch_size=16,          # Patch size for tokenization
+    embed_dim=768,          # Embedding dimension
+    depth_cross=4,          # Number of CrossViT blocks
+    depth_focal=6,          # Number of Focal Transformer blocks
+    num_heads=12,           # Multi-head attention heads
+    focal_window=9,         # Base focal window size
+    focal_level=3           # Number of focal levels
+)
+----
+
+== Dataset
+
+The implementation is designed for the *Lytro Multi-Focus Dataset*:
+
+* *Main Series*: 20 pairs of color multi-focus images (520×520 pixels)
+* *Triple Series*: 4 series with three focus levels each
+* *Automatic Detection*: Dynamic loading of available image pairs
+
+The dataset is included in the `datasets/Lytro` directory and consists of image pairs with different focal planes, providing ground truth for multi-focal fusion research.
+
+== Installation
+
+=== Prerequisites
+
+The project supports multiple installation methods to accommodate different development environments.
+
+==== Nix Flakes (Recommended for Reproducible Builds)
+
+Ensure you have Nix installed with Flakes enabled:
+
+[source,bash]
+----
+git clone https://github.com/DivitMittal/MFIF.git
+cd MFIF
+nix develop
+----
+
+==== UV Package Manager (Recommended for Python)
+
+[source,bash]
+----
+uv sync
+----
+
+==== Traditional Pip Installation
+
+[source,bash]
+----
+pip install -r requirements.txt
+----
+
+==== Manual Dependencies
+
+[source,bash]
+----
+pip install torch torchvision timm einops wandb tqdm scikit-image opencv-python pillow matplotlib numpy
+----
+
+== Usage
+
+=== Training
+
+The training system supports various configurations from basic experimentation to full-scale research training.
+
+==== Basic Training
+
+Start with minimal configuration for initial experiments:
+
+[source,bash]
+----
+cd scripts
+python train.py --data_root ../datasets/Lytro --epochs 100 --batch_size 4 --lr 1e-4
+----
+
+==== Advanced Training with Weights & Biases Logging
+
+For comprehensive experiment tracking:
+
+[source,bash]
+----
+python train.py \
+    --data_root ../datasets/Lytro \
+    --epochs 200 \
+    --batch_size 8 \
+    --lr 1e-4 \
+    --img_size 224 \
+    --wandb
+----
+
+==== Resume Training from Checkpoint
+
+Continue training from a saved checkpoint:
+
+[source,bash]
+----
+python train.py \
+    --data_root ../datasets/Lytro \
+    --resume checkpoints/checkpoint_epoch_50.pth \
+    --epochs 200 \
+    --wandb
+----
+
+=== Inference
+
+The inference system supports both single image pair processing and full dataset evaluation.
+
+==== Single Image Pair Processing
+
+Process individual image pairs:
+
+[source,bash]
+----
+python inference.py \
+    --model checkpoints/best_model.pth \
+    --near ../datasets/Lytro/lytro-01-A.jpg \
+    --far ../datasets/Lytro/lytro-01-B.jpg \
+    --output results/
+----
+
+==== Full Dataset Evaluation
+
+Comprehensive evaluation across the entire dataset:
+
+[source,bash]
+----
+python inference.py \
+    --model checkpoints/best_model.pth \
+    --dataset ../datasets/Lytro \
+    --output results/
+----
+
+=== Loss Function Configuration
+
+The multi-component loss function can be customized:
+
+[source,python]
+----
+loss = MFIFLoss(
+    alpha=1.0,      # L1 loss weight
+    beta=0.5,       # SSIM loss weight
+    gamma=0.3,      # Perceptual loss weight
+    delta=0.2,      # Gradient loss weight
+    epsilon=0.1     # Focus map loss weight
+)
+----
+
+== Evaluation Metrics
+
+The implementation includes comprehensive evaluation metrics tailored for multi-focal image fusion assessment.
+
+=== Standard Image Quality Metrics
+
+* *PSNR*: Peak Signal-to-Noise Ratio
+* *SSIM*: Structural Similarity Index
+* *VIF*: Visual Information Fidelity
+* *MI*: Mutual Information
+
+=== Fusion-Specific Quality Metrics
+
+* *QABF*: Quality Assessment Based on Edge Information
+* *SF*: Spatial Frequency
+* *EI*: Edge Intensity
+* *Focus Transfer*: Custom focus preservation measure
+* *Detail Preservation*: Edge and texture retention
+
+=== Custom Fusion Quality Assessment
+
+The implementation includes novel metrics specifically designed for transformer-based fusion:
+
+* Focus transfer efficiency
+* Detail preservation analysis
+* Statistical analysis with mean and standard deviation reporting
+
+== File Structure
+
+----
+MFIF/
+├── scripts/
+│   ├── model.py          # Hybrid architecture implementation
+│   ├── data_loader.py    # Lytro dataset handling with augmentation
+│   ├── train.py          # Training script with advanced features
+│   ├── inference.py      # Inference and evaluation
+│   ├── losses.py         # Multi-component loss functions
+│   └── metrics.py        # Comprehensive evaluation metrics
+├── datasets/
+│   └── Lytro/           # Lytro dataset
+├── checkpoints/         # Model checkpoints (created during training)
+├── results/            # Inference outputs (created during inference)
+├── notebooks/          # Jupyter notebooks for experimentation
+├── flake/              # Nix configuration
+└── .github/            # CI/CD workflows
+----
+
+== Key Features
+
+=== Novel Architecture Contributions
+
+* *First implementation* of Focal Transformer + CrossViT hybrid for MFIF
+* *Research-oriented design* with modular components for ablation studies
+* *Adaptive attention mechanisms* optimized for fusion tasks
+
+=== Advanced Training Features
+
+* *Multi-component loss function* combining multiple fusion objectives
+* *Data augmentation pipeline* for improved generalization
+* *Learning rate scheduling* with cosine annealing
+* *Gradient clipping* for stable transformer training
+* *Automatic checkpointing* with best model selection
+
+=== Comprehensive Evaluation Suite
+
+* *Multiple fusion quality metrics* for thorough assessment
+* *Visual comparison grids* for qualitative analysis
+* *Statistical analysis* with confidence intervals
+* *Focus transfer assessment* for fusion quality
+* *Detail preservation analysis* for texture retention
+
+== Research Applications
+
+This implementation is specifically designed for research purposes and includes:
+
+=== Experimental Support
+
+* *Ablation study support* through modular architecture
+* *Extensive logging* for experiment tracking with Weights & Biases
+* *Reproducible results* with deterministic operations
+* *Flexible configuration* for different experimental setups
+
+=== Performance Benchmarking
+
+The hybrid architecture is designed to achieve:
+
+* *Superior fusion quality* compared to traditional CNN-based methods
+* *Preserved focus information* from both input images
+* *Enhanced detail retention* through multi-scale processing
+* *Robust performance* across different scene types and lighting conditions
+
+== Results
+
+This section will be updated with quantitative and qualitative results as experiments are completed. Expected improvements include:
+
+* Enhanced PSNR and SSIM scores compared to baseline methods
+* Better preservation of fine details in fused images
+* Improved focus transfer from source images
+* Robust performance across diverse scene types
+
+== Development and Contribution
+
+=== Contributing
+
+Contributions are welcome! Areas of particular interest include:
+
+* Architecture improvements and novel attention mechanisms
+* New evaluation metrics for fusion quality assessment
+* Additional dataset support and preprocessing
+* Performance optimizations and efficiency improvements
+* Ablation studies and architectural analysis
+
+=== Development Setup
+
+For contributors, the project includes:
+
+* Comprehensive agent guidelines in `AGENTS.md` & `CRUSH.md`
+* Automated CI/CD pipelines for code quality
+* Nix flakes for reproducible development environments
+* Pre-configured Jupyter notebooks for experimentation
+
+== Citation
+
+If you use this implementation in your research, please cite the relevant papers:
+
+[source,bibtex]
+----
+@article{nejati2015multifocus,
+  title={Multi-focus Image Fusion Using Dictionary-Based Sparse Representation},
+  author={Nejati, M. and Samavi, S. and Shirani, S.},
+  journal={Information Fusion},
+  volume={25},
+  pages={72--84},
+  year={2015}
+}
+----
+
+== License
+
+This project is licensed under the MIT License - see the link:LICENSE[LICENSE] file for details.
+
+== Acknowledgments
+
+This work is inspired by recent advancements in Vision Transformers, particularly:
+
+* Focal Transformers for their innovative spatial attention mechanisms
+* CrossViT for multi-scale cross-attention approaches
+* The broader transformer community for architectural innovations
+
+The implementation builds upon these foundations to create a novel hybrid approach specifically tailored for multi-focal image fusion tasks.
