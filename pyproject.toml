@@ -1,22 +1,28 @@
 [project]
-name = "mfif"
-version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
+name = "HybridTransformer-MFIF"
+version = "0.0.1"
+description = "Multi-focus image fusion via Focal Transformer & CrossViT hybrid architecture"
+readme = "README.adoc"
 requires-python = ">=3.12"
 dependencies = [
-    "keras>=3.10.0",
-    "matplotlib>=3.10.3",
-    "mkl-include>=2023.2.2",
-    "mkl-static>=2023.2.2",
+    ## General
     "numpy>=2.3.2",
     "pandas>=2.3.1",
-    "torch>=2.0.0",
-    "torchvision>=0.15.0",
+    "matplotlib>=3.10.3",
+    "tqdm>=4.66.0",
+    "wandb>=0.16.0",
+    "einops>=0.7.0",
+    "scikit-image>=0.21.0",
+    ## Computer Vision
     "timm>=0.9.0",
     "opencv-python>=4.8.0",
-    "scikit-image>=0.21.0",
+    "Pillow>=10.0.0",
+    ## Pytorch
+    "mkl-include>=2023.2.2",
+    "mkl-static>=2023.2.2",
     "pytorch-msssim>=1.0.0",
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
 ]
 
 [dependency-groups]
