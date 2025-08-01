@@ -1,0 +1,15 @@
+{
+  "title": "Hybrid Transformer MFIF",
+  "id": "divitmittal/hybridtransformer-mfif",
+  "code_file": "./main.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": ["divitmittal/Lytro-MultiFocalImages"],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

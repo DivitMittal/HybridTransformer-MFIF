@@ -9,14 +9,8 @@
     }
   ],
   "keywords": [
-    "light field",
-    "multi-focal",
-    "Lytro",
-    "photography",
-    "refocus",
-    "depth manipulation",
+    "image depth estimation",
     "computer vision",
-    "image fusion",
-    "image processing"
+    "image"
   ]
 }
