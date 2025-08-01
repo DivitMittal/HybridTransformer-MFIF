@@ -3,14 +3,6 @@
   "subtitle": "A collection of multi-focal images captured with Lytro cameras",
   "description": "This dataset contains a variety of multi-focal images captured using Lytro cameras. The images are designed to demonstrate the capabilities of light field photography, allowing for refocusing and depth manipulation in post-processing.",
   "id": "divitmittal/lytro-multi-focal-images",
-  "licenses": [
-    {
-      "name": "CC0-1.0"
-    }
-  ],
-  "keywords": [
-    "image depth estimation",
-    "computer vision",
-    "image"
-  ]
+  "licenses": [{ "name": "CC0-1.0" }],
+  "keywords": ["image depth estimation", "computer vision", "image"]
 }
