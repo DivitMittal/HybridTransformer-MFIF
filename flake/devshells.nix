@@ -26,7 +26,13 @@
             ## Nix
             nixd
             alejandra
+            ## Python
+            black
             ;
+          python-lsp-server = pkgs.python312Packages.python-lsp-server;
+          py2nb = pkgs.writeShellScriptBin "py2nb" ''
+            exec ${pkgs.uv}/bin/uv tool run py2nb "$@"
+          '';
         };
       };
     };
