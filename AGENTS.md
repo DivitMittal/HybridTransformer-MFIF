@@ -18,6 +18,7 @@
 - **Error handling**: Use try/except for file I/O and model operations
 
 ## Project Structure
+- **scripts/main.py**: A special script formatted for conversion into a Kaggle Notebook/Jupyter Notebook using tools like `py2nb`. It contains the entire end-to-end workflow from data loading to inference. Adhere to the special comment syntax (`#|`, `#-`, `#!`) when modifying this file to ensure proper notebook cell generation.
 - **scripts/**: Core implementation (model.py, train.py, losses.py, metrics.py, inference.py, data_loader.py)
 - **notebooks/**: Jupyter notebooks for experimentation
 - **checkpoints/**: Model checkpoints (auto-created during training)
