@@ -1,0 +1,11 @@
+## macOS finder metadata
+**/.DS_Store
+
+## disabled parts of configuration
+**/disabled/
+
+## python virtual environments
+**/.venv
+
+## Tools
+.crush/
