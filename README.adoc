@@ -17,19 +17,19 @@ image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/fl
 |===
 | Platform | Description | Link
 
-| 🚀 **HuggingFace Spaces**
+| 🚀 **HuggingFace Space**
 | Interactive demo - Try the model online
 | https://huggingface.co/spaces/divitmittal/HybridTransformer-MFIF[Launch Demo]
 
-| 📊 **Kaggle Notebook**
+| 📊 **Kaggle Kernel/Notebook**
 | Complete training pipeline & tutorial
 | https://www.kaggle.com/code/divitmittal/hybrid-transformer-mfif[Run on Kaggle]
 
-| 📁 **GitHub Source**
+| 📁 **GitHub Source Code**
 | Full source code & documentation
 | https://github.com/DivitMittal/HybridTransformer-MFIF[View Code]
 
-| 📦 **Lytro Dataset**
+| 📦 **Lytro Kaggle Dataset**
 | Training dataset on Kaggle
 | https://www.kaggle.com/datasets/divitmittal/lytro-multi-focal-images[Download Dataset]
 |===
@@ -117,6 +117,19 @@ model = FocalCrossViTHybrid(
 )
 ----
 
+=== Loss Function Configuration
+
+[source,python]
+----
+loss = MFIFLoss(
+    alpha=1.0,      # L1 loss weight
+    beta=0.5,       # SSIM loss weight
+    gamma=0.3,      # Perceptual loss weight
+    delta=0.2,      # Gradient loss weight
+    epsilon=0.1     # Focus map loss weight
+)
+----
+
 == Dataset
 
 The implementation is designed for the *Lytro Multi-Focus Dataset*:
@@ -141,116 +154,23 @@ Ensure you have Nix installed with Flakes enabled:
 ----
 git clone https://github.com/DivitMittal/HybridTransformer-MFIF.git
 cd HybridTransformer-MFIF
-nix develop
+nix develop  # or direnv allow (if using nix-direnv)
 ----
 
-==== UV Package Manager (Recommended for Python)
+==== UV Package Manager (Recommended)
 
 [source,bash]
 ----
 uv sync
 ----
 
-==== Traditional Pip Installation
+==== Traditional Pip-way
 
 [source,bash]
 ----
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-----
-
-==== Manual Dependencies
-
-[source,bash]
-----
-pip install torch torchvision timm einops wandb tqdm scikit-image opencv-python pillow matplotlib numpy
-----
-
-== Usage
-
-=== Training
-
-The training system supports various configurations from basic experimentation to full-scale research training.
-
-==== Basic Training
-
-Start with minimal configuration for initial experiments:
-
-[source,bash]
-----
-cd scripts
-python train.py --data_root ../datasets/Lytro --epochs 100 --batch_size 4 --lr 1e-4
-----
-
-==== Advanced Training with Weights & Biases Logging
-
-For comprehensive experiment tracking:
-
-[source,bash]
-----
-python train.py \
-    --data_root ../datasets/Lytro \
-    --epochs 200 \
-    --batch_size 8 \
-    --lr 1e-4 \
-    --img_size 224 \
-    --wandb
-----
-
-==== Resume Training from Checkpoint
-
-Continue training from a saved checkpoint:
-
-[source,bash]
-----
-python train.py \
-    --data_root ../datasets/Lytro \
-    --resume checkpoints/checkpoint_epoch_50.pth \
-    --epochs 200 \
-    --wandb
-----
-
-=== Inference
-
-The inference system supports both single image pair processing and full dataset evaluation.
-
-==== Single Image Pair Processing
-
-Process individual image pairs:
-
-[source,bash]
-----
-python inference.py \
-    --model checkpoints/best_model.pth \
-    --near ../datasets/Lytro/lytro-01-A.jpg \
-    --far ../datasets/Lytro/lytro-01-B.jpg \
-    --output results/
-----
-
-==== Full Dataset Evaluation
-
-Comprehensive evaluation across the entire dataset:
-
-[source,bash]
-----
-python inference.py \
-    --model checkpoints/best_model.pth \
-    --dataset ../datasets/Lytro \
-    --output results/
-----
-
-=== Loss Function Configuration
-
-The multi-component loss function can be customized:
-
-[source,python]
-----
-loss = MFIFLoss(
-    alpha=1.0,      # L1 loss weight
-    beta=0.5,       # SSIM loss weight
-    gamma=0.3,      # Perceptual loss weight
-    delta=0.2,      # Gradient loss weight
-    epsilon=0.1     # Focus map loss weight
-)
 ----
 
 == Evaluation Metrics
@@ -331,7 +251,7 @@ This implementation is specifically designed for research purposes and includes:
 === Experimental Support
 
 * *Ablation study support* through modular architecture
-* *Extensive logging* for experiment tracking with Weights & Biases
+* *Extensive logging* for experiment tracking with Weights & Biases API
 * *Reproducible results* with deterministic operations
 * *Flexible configuration* for different experimental setups
 
@@ -344,39 +264,7 @@ The hybrid architecture is designed to achieve:
 * *Enhanced detail retention* through multi-scale processing
 * *Robust performance* across different scene types and lighting conditions
 
-== Results
-
-This section will be updated with quantitative and qualitative results as experiments are completed. Expected improvements include:
-
-* Enhanced PSNR and SSIM scores compared to baseline methods
-* Better preservation of fine details in fused images
-* Improved focus transfer from source images
-* Robust performance across diverse scene types
-
-== Development and Contribution
-
-=== Contributing
-
-Contributions are welcome! Areas of particular interest include:
-
-* Architecture improvements and novel attention mechanisms
-* New evaluation metrics for fusion quality assessment
-* Additional dataset support and preprocessing
-* Performance optimizations and efficiency improvements
-* Ablation studies and architectural analysis
-
-=== Development Setup
-
-For contributors, the project includes:
-
-* Comprehensive agent guidelines in `AGENTS.md` & `CRUSH.md`
-* Automated CI/CD pipelines for code quality
-* Nix flakes for reproducible development environments
-* Pre-configured Jupyter notebooks for experimentation
-
 == Citation
-
-If you use this implementation in your research, please cite the relevant papers:
 
 [source,bibtex]
 ----
