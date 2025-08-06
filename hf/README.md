@@ -10,6 +10,10 @@ pinned: true
 
 # 🔬 Hybrid Transformer (Focal & CrossViT) for Multi-Focus Image Fusion
 
+<div align="center">
+  <img src="https://github.com/DivitMittal/HybridTransformer-MFIF/raw/main/assets/logo.png" alt="HybridTransformer MFIF Logo" width="400"/>
+</div>
+
 This interactive demo showcases a novel hybrid transformer architecture that combines **Focal Transformers** and **CrossViT** for state-of-the-art multi-focus image fusion. Upload two images with different focus areas and watch the AI intelligently merge them into a single, perfectly focused result.
 
 ## 🚀 Try the Demo
@@ -25,6 +29,11 @@ Our hybrid model combines two powerful transformer architectures:
 - **⚡ Hybrid Integration**: Sequential processing pipeline optimized for image fusion
 
 ### Model Architecture
+
+<div align="center">
+  <img src="https://github.com/DivitMittal/HybridTransformer-MFIF/raw/main/assets/model_architecture.png" alt="FocalCrossViTHybrid Architecture" width="700"/>
+</div>
+
 - **📐 Input Size**: 224×224 pixels
 - **🧩 Patch Size**: 16×16
 - **💾 Parameters**: 73M+ trainable parameters

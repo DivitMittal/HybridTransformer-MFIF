@@ -1,5 +1,7 @@
 = Focal Transformer & CrossViT Hybrid for Multi-Focal Image Fusion
 
+image::assets/logo.png[HybridTransformer MFIF Logo,align="center",width=400]
+
 :toc: left
 :toclevels: 4
 :source-highlighter: rouge
@@ -72,6 +74,8 @@ Clone this repository for:
 * Contributing to the project
 
 == Architecture
+
+image::assets/model_architecture.png[FocalCrossViTHybrid Architecture,align="center",width=800]
 
 === Focal Transformer Components
 
