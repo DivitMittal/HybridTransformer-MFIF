@@ -1,12 +1,14 @@
 = Focal Transformer & CrossViT Hybrid for Multi-Focal Image Fusion
 
-image::logo.png[HybridTransformer MFIF Logo,align="center",width=400]
-
 :toc: left
 :toclevels: 4
 :source-highlighter: rouge
 :icons: font
 :imagesdir: assets
+
+image::logo.png[HybridTransformer MFIF Logo,align="center",width=400]
+
+:hardbreaks:
 
 image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-check.yml/badge.svg[Nix Flake Check, link="https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-check.yml"]
 image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-lock-update.yml/badge.svg[Flake Lock Update, link="https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-lock-update.yml"]
