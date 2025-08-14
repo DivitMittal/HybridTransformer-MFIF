@@ -1,0 +1,134 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+This repository implements a hybrid transformer architecture combining Focal Transformer and CrossViT for Multi-Focus Image Fusion (MFIF). The project processes image pairs with different focal planes (near/far focus) to create a single fused image that combines the best focused regions from both inputs.
+
+## Architecture Components
+
+### Core Model Structure
+- **FocalCrossViTHybrid**: Main model class in `scripts/model.py`
+- **Patch Embedding**: Converts images to patch tokens using `PatchEmbed` class
+- **Cross-Attention Blocks**: `CrossViTBlock` handles cross-modal attention between near/far images
+- **Focal Transformer Blocks**: `FocalTransformerBlock` applies spatial focal modulation
+- **Decoder**: Upsampling decoder with transposed convolutions to reconstruct full-resolution images
+
+### Key Components
+- **FocalModulation**: Adaptive spatial attention with multi-scale focal windows
+- **CrossAttention**: Cross-view attention mechanism between input image pairs
+- **MFIFLoss**: Multi-component loss combining L1, SSIM, perceptual, gradient, and focus losses
+- **Data Loading**: `LytroDataset` class handles the Lytro multi-focus dataset
+
+## Development Commands
+
+### Environment Setup
+```bash
+# Using Nix (recommended for reproducible builds)
+nix develop
+
+# Using UV package manager
+uv sync
+
+# Traditional pip installation
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Training and Development
+```bash
+# Run main training script
+python scripts/main.py
+
+# Run individual components
+python scripts/train.py     # Training loop
+python scripts/inference.py # Inference and evaluation
+```
+
+### Testing and Validation
+```bash
+# Nix flake checks (CI/CD validation)
+nix flake check --impure --all-systems --no-build
+```
+
+## File Structure and Key Files
+
+### Core Implementation (`scripts/`)
+- `model.py`: Complete hybrid transformer architecture
+- `main.py`: Main training script with comprehensive pipeline
+- `train.py`: Training utilities and loops
+- `data_loader.py`: Dataset handling and augmentation
+- `losses.py`: Multi-component loss functions
+- `metrics.py`: Evaluation metrics (PSNR, SSIM, QABF, etc.)
+- `inference.py`: Model inference and evaluation
+
+### Configuration and Environment
+- `pyproject.toml`: Python dependencies and project metadata
+- `flake.nix`: Nix configuration for reproducible development environment
+- `uv.lock`: Dependency lock file for UV package manager
+
+### Dataset
+- `datasets/lytro-multi-focal/`: Contains image pairs with different focal planes
+- Main series: 20 pairs (lytro-XX-A.jpg for near, lytro-XX-B.jpg for far)
+- Triple series: 4 series with three focus levels each
+
+## Model Configuration
+
+### Default Hyperparameters
+- Image size: 224x224
+- Patch size: 16x16
+- Embedding dimension: 768
+- CrossViT depth: 4 blocks
+- Focal Transformer depth: 6 blocks
+- Attention heads: 12
+- Focal window: 9x9
+- Focal levels: 3
+
+### Loss Function Weights
+- L1 loss: α=1.0
+- SSIM loss: β=0.5
+- Perceptual loss: γ=0.3
+- Gradient loss: δ=0.2
+- Focus map loss: ε=0.1
+
+## Important Implementation Details
+
+### Memory Management
+- Uses automatic mixed precision (AMP) for GPU training
+- Gradient clipping with norm 1.0
+- Batch size automatically adjusted based on dataset size
+- Memory cleanup during training and validation
+
+### Training Features
+- Cosine annealing learning rate schedule
+- Early stopping with patience of 15 epochs
+- Automatic checkpointing every 10 epochs
+- Weights & Biases integration for experiment tracking
+- Comprehensive validation metrics
+
+### Data Augmentation
+- Random horizontal flip (p=0.5)
+- Random rotation (±10 degrees)
+- Color jitter (brightness, contrast, saturation)
+- ImageNet normalization (mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+
+## Development Tips
+
+### Working with the Model
+- The model expects normalized tensors as input
+- Forward pass: `model(near_tensor, far_tensor)` returns fused image
+- Use `denormalize()` function for visualization
+- Model outputs are in [0,1] range after sigmoid activation
+
+### Dataset Handling
+- Images should be RGB format
+- Dataset automatically detects available image pairs
+- Supports both main series and triple series datasets
+- Handles missing or corrupted images gracefully
+
+### Debugging
+- Set `Config.DEBUG_MODE = True` for reduced dataset and epochs
+- Use smaller batch sizes if encountering OOM errors
+- Check GPU memory usage with `torch.cuda.empty_cache()`
