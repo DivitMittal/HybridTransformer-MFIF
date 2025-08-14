@@ -23,6 +23,10 @@ image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/fl
 | Interactive demo - Try the model online
 | https://huggingface.co/spaces/divitmittal/HybridTransformer-MFIF[Launch Demo]
 
+| 🤗 **HuggingFace Model**
+| Pre-trained model repository
+| https://huggingface.co/divitmittal/HybridTransformer-MFIF[Download Model]
+
 | 📊 **Kaggle Kernel/Notebook**
 | Complete training pipeline & tutorial
 | https://www.kaggle.com/code/divitmittal/hybrid-transformer-mfif[Run on Kaggle]
