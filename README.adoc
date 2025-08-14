@@ -8,7 +8,6 @@
 
 image::logo.png[HybridTransformer MFIF Logo,align="center",width=400]
 
-:hardbreaks:
 
 image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-check.yml/badge.svg[Nix Flake Check, link="https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-check.yml"]
 image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-lock-update.yml/badge.svg[Flake Lock Update, link="https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-lock-update.yml"]
@@ -272,15 +271,15 @@ The hybrid architecture is designed to achieve:
 
 == Citation
 
+If you use this work in your research, please cite:
+
 [source,bibtex]
 ----
-@article{nejati2015multifocus,
-  title={Multi-focus Image Fusion Using Dictionary-Based Sparse Representation},
-  author={Nejati, M. and Samavi, S. and Shirani, S.},
-  journal={Information Fusion},
-  volume={25},
-  pages={72--84},
-  year={2015}
+@misc{mittal2024hybridtransformer,
+  title={HybridTransformer-MFIF: Focal Transformer and CrossViT Hybrid for Multi-Focus Image Fusion},
+  author={Mittal, Divit},
+  year={2024},
+  url={https://github.com/DivitMittal/HybridTransformer-MFIF}
 }
 ----
 
