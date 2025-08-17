@@ -57,7 +57,7 @@ nix flake check --impure --all-systems --no-build
 
 ### Core Implementation (`scripts/`)
 - `model.py`: Complete hybrid transformer architecture
-- `main.py`: Main training script with comprehensive pipeline
+- `main.py`: Main training script with comprehensive pipeline (compiled to notebook via py2nb)
 - `train.py`: Training utilities and loops
 - `data_loader.py`: Dataset handling and augmentation
 - `losses.py`: Multi-component loss functions
@@ -132,3 +132,24 @@ nix flake check --impure --all-systems --no-build
 - Set `Config.DEBUG_MODE = True` for reduced dataset and epochs
 - Use smaller batch sizes if encountering OOM errors
 - Check GPU memory usage with `torch.cuda.empty_cache()`
+
+## Notebook Compilation (py2nb)
+
+The `scripts/main.py` file is a Python script with special comment syntax that can be compiled into a Jupyter notebook using the py2nb tool:
+
+### Comment Syntax
+- **`# |`** - Markdown cells (comments prefixed with `# |` become markdown)
+- **`#!`** - Shell cells (comments prefixed with `#!` become shell commands)
+- **`#-`** - Cell delimiters (separates code into different notebook cells)
+- **Regular code** - Everything else between delimiters becomes code cells
+
+### Usage
+This allows the main training script to serve dual purposes:
+1. **Direct execution**: Run as a standard Python script with `python scripts/main.py`
+2. **Notebook conversion**: Convert to `.ipynb` format for interactive development and sharing
+
+The notebook format is particularly useful for:
+- Step-by-step training visualization
+- Interactive parameter tuning
+- Educational demonstrations
+- Kaggle competition submissions
