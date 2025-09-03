@@ -1,4 +1,4 @@
-= Focal Transformer & CrossViT Hybrid for Multi-Focal Image Fusion
+= Hybrid Transformer for Multi-Focal Image Fusion
 
 :toc: left
 :toclevels: 4
@@ -41,7 +41,7 @@ image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/fl
 
 == Overview
 
-This repository implements a novel *Focal Transformer & CrossViT Hybrid* architecture for Multi-Focal Image Fusion (MFIF) on the Lytro dataset. The approach combines the strengths of both vision transformers to achieve state-of-the-art fusion quality through:
+This repository implements a novel hybrid architecture for Multi-Focal Image Fusion (MFIF) on the Lytro dataset. The approach combines the strengths of vision transformers to achieve state-of-the-art fusion quality through:
 
 * *Focal Modulation*: Adaptive spatial attention mechanism for enhanced feature extraction
 * *Cross-ViT Architecture*: Multi-scale cross-attention between near and far focus images
@@ -82,17 +82,17 @@ Clone this repository for:
 
 image::model_architecture.png[FocalCrossViTHybrid Architecture,align="center",width=800]
 
-=== Focal Transformer Components
+=== Focal Components
 
-The Focal Transformer brings several innovative features to multi-focal image fusion:
+The focal processing brings several innovative features to multi-focal image fusion:
 
 * *Focal Modulation*: Multi-scale spatial attention with learnable focal windows
 * *Hierarchical Processing*: Progressive feature refinement through transformer blocks
 * *Adaptive Focus*: Dynamic attention based on image content
 
-=== CrossViT Components
+=== Cross-Attention Components
 
-The CrossViT integration enables effective cross-modal feature interaction:
+The cross-attention integration enables effective cross-modal feature interaction:
 
 * *Cross-Attention*: Direct feature interaction between input images
 * *Multi-Scale Processing*: Different patch sizes for varied receptive fields
@@ -102,7 +102,7 @@ The CrossViT integration enables effective cross-modal feature interaction:
 
 The novel hybrid approach combines both architectures:
 
-* *Sequential Processing*: CrossViT → Focal Transformer pipeline
+* *Sequential Processing*: Cross-attention → Focal processing pipeline
 * *Feature Enhancement*: Residual connections and layer normalization
 * *End-to-End Training*: Joint optimization of all components
 
@@ -229,7 +229,7 @@ HybridTransformer-MFIF/
 
 === Novel Architecture Contributions
 
-* *First implementation* of Focal Transformer + CrossViT hybrid for MFIF
+* *First implementation* of this hybrid approach for MFIF
 * *Research-oriented design* with modular components for ablation studies
 * *Adaptive attention mechanisms* optimized for fusion tasks
 
@@ -269,30 +269,10 @@ The hybrid architecture is designed to achieve:
 * *Enhanced detail retention* through multi-scale processing
 * *Robust performance* across different scene types and lighting conditions
 
-== Citation
 
-If you use this work in your research, please cite:
-
-[source,bibtex]
-----
-@misc{mittal2024hybridtransformer,
-  title={HybridTransformer-MFIF: Focal Transformer and CrossViT Hybrid for Multi-Focus Image Fusion},
-  author={Mittal, Divit},
-  year={2024},
-  url={https://github.com/DivitMittal/HybridTransformer-MFIF}
-}
-----
 
 == License
 
 This project is licensed under the MIT License - see the link:LICENSE[LICENSE] file for details.
 
-== Acknowledgments
 
-This work is inspired by recent advancements in Vision Transformers, particularly:
-
-* Focal Transformers for their innovative spatial attention mechanisms
-* CrossViT for multi-scale cross-attention approaches
-* The broader transformer community for architectural innovations
-
-The implementation builds upon these foundations to create a novel hybrid approach specifically tailored for multi-focal image fusion tasks.
