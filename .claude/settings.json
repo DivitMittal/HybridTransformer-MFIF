@@ -4,6 +4,8 @@
   ],
   "permissions": {
     "allow": [
+      "mcp__filesystem__list_directory",
+      "mcp__filesystem__edit_file",
       "mcp__serena__find_symbol",
       "mcp__serena__search_for_pattern",
       "mcp__serena__list_dir",
