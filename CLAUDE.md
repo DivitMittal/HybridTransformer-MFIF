@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## Project Overview
 
 This repository implements a hybrid transformer architecture combining Focal Transformer and CrossViT for Multi-Focus Image Fusion (MFIF). The project processes image pairs with different focal planes (near/far focus) to create a single fused image that combines the best focused regions from both inputs.
@@ -24,6 +22,9 @@ This repository implements a hybrid transformer architecture combining Focal Tra
 ## Development Commands
 
 ### Environment Setup
+**NOTE: This project runs on Kaggle compute instances, not local development environment.**
+
+For local development reference:
 ```bash
 # Using Nix (recommended for reproducible builds)
 nix develop

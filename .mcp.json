@@ -11,8 +11,14 @@
         "--context",
         "ide-assistant",
         "--project",
-        "/Users/div/Projects/ht-mfif/gh-source/HybridTransformer-MFIF"
+        "~/Projects/ht-mfif/gh-source/HybridTransformer-MFIF"
       ],
+      "env": {}
+    },
+    "kaggle": {
+      "type": "stdio",
+      "command": "bun",
+      "args": ["~/Projects/Forks/mcp-kaggle-tool/src/index.ts"],
       "env": {}
     }
   }
