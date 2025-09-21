@@ -18,7 +18,7 @@
     "kaggle": {
       "type": "stdio",
       "command": "bun",
-      "args": ["~/Projects/Forks/mcp-kaggle-tool/src/index.ts"],
+      "args": ["/Users/div/Developer/MCP/mcp-kaggle-tool/src/index.ts"],
       "env": {}
     }
   }
