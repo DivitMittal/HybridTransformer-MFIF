@@ -230,7 +230,7 @@ def main():
         "--data_root", type=str, default="datasets/Lytro", help="Path to Lytro dataset"
     )
     parser.add_argument(
-        "--epochs", type=int, default=100, help="Number of training epochs"
+        "--epochs", type=int, default=40, help="Number of training epochs"
     )
     parser.add_argument(
         "--batch_size", type=int, default=4, help="Batch size for training"

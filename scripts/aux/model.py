@@ -212,8 +212,14 @@ class FocalCrossViTHybrid(nn.Module):
         self.patch_size = patch_size
         self.embed_dim = embed_dim
 
-        self.patch_embed = PatchEmbed(img_size, patch_size, in_chans, embed_dim)
-        num_patches = self.patch_embed.num_patches
+        # Separate patch embedding layers for near and far focus images
+        self.patch_embed_near = PatchEmbed(img_size, patch_size, in_chans, embed_dim)
+        self.patch_embed_far = PatchEmbed(img_size, patch_size, in_chans, embed_dim)
+
+        # Keep the original patch_embed for backward compatibility
+        self.patch_embed = self.patch_embed_near
+
+        num_patches = self.patch_embed_near.num_patches
         self.grid_size = int(num_patches**0.5)
 
         self.pos_embed = nn.Parameter(
@@ -233,24 +239,82 @@ class FocalCrossViTHybrid(nn.Module):
 
         self.fusion_norm = nn.LayerNorm(embed_dim)
 
+        # Fixed decoder to handle correct input dimensions
+        # Input will be (B, embed_dim, grid_size, grid_size) = (B, 768, 14, 14)
+        # Need to upsample from 14x14 to 224x224 (16x upsampling)
         self.decoder = nn.Sequential(
+            # 14x14 -> 28x28
             nn.ConvTranspose2d(embed_dim, 512, kernel_size=4, stride=2, padding=1),
             nn.BatchNorm2d(512),
             nn.ReLU(inplace=True),
+            # 28x28 -> 56x56
             nn.ConvTranspose2d(512, 256, kernel_size=4, stride=2, padding=1),
             nn.BatchNorm2d(256),
             nn.ReLU(inplace=True),
+            # 56x56 -> 112x112
             nn.ConvTranspose2d(256, 128, kernel_size=4, stride=2, padding=1),
             nn.BatchNorm2d(128),
             nn.ReLU(inplace=True),
+            # 112x112 -> 224x224
             nn.ConvTranspose2d(128, 64, kernel_size=4, stride=2, padding=1),
             nn.BatchNorm2d(64),
             nn.ReLU(inplace=True),
+            # Final output layer
             nn.Conv2d(64, 3, kernel_size=3, padding=1),
             nn.Sigmoid(),
         )
 
         self._init_weights()
+    super().__init__()
+    self.img_size = img_size
+    self.patch_size = patch_size
+    self.embed_dim = embed_dim
+
+    # Separate patch embedding layers for near and far focus images
+    self.patch_embed_near = PatchEmbed(img_size, patch_size, in_chans, embed_dim)
+    self.patch_embed_far = PatchEmbed(img_size, patch_size, in_chans, embed_dim)
+
+    # Keep the original patch_embed for backward compatibility
+    self.patch_embed = self.patch_embed_near
+
+    num_patches = self.patch_embed_near.num_patches
+    self.grid_size = int(num_patches**0.5)
+
+    self.pos_embed = nn.Parameter(
+        torch.zeros(1, self.grid_size, self.grid_size, embed_dim)
+    )
+
+    self.cross_blocks = nn.ModuleList(
+        [CrossViTBlock(embed_dim, num_heads) for _ in range(depth_cross)]
+    )
+
+    self.focal_blocks = nn.ModuleList(
+        [
+            FocalTransformerBlock(embed_dim, focal_window, focal_level)
+            for _ in range(depth_focal)
+        ]
+    )
+
+    self.fusion_norm = nn.LayerNorm(embed_dim)
+
+    self.decoder = nn.Sequential(
+        nn.ConvTranspose2d(embed_dim, 512, kernel_size=4, stride=2, padding=1),
+        nn.BatchNorm2d(512),
+        nn.ReLU(inplace=True),
+        nn.ConvTranspose2d(512, 256, kernel_size=4, stride=2, padding=1),
+        nn.BatchNorm2d(256),
+        nn.ReLU(inplace=True),
+        nn.ConvTranspose2d(256, 128, kernel_size=4, stride=2, padding=1),
+        nn.BatchNorm2d(128),
+        nn.ReLU(inplace=True),
+        nn.ConvTranspose2d(128, 64, kernel_size=4, stride=2, padding=1),
+        nn.BatchNorm2d(64),
+        nn.ReLU(inplace=True),
+        nn.Conv2d(64, 3, kernel_size=3, padding=1),
+        nn.Sigmoid(),
+    )
+
+    self._init_weights()
 
     def _init_weights(self):
         torch.nn.init.trunc_normal_(self.pos_embed, std=0.02)
@@ -267,12 +331,17 @@ class FocalCrossViTHybrid(nn.Module):
 
     def forward(self, near_focus, far_focus):
         B = near_focus.shape[0]
+        device = near_focus.device  # Get device from input tensors
 
-        x_near = self.patch_embed(near_focus)
-        x_far = self.patch_embed(far_focus)
+        # Ensure positional embeddings are on the same device as inputs
+        pos_embed = self.pos_embed.to(device)
 
-        x_near = x_near + self.pos_embed
-        x_far = x_far + self.pos_embed
+        # Use separate patch embedding layers for each input
+        x_near = self.patch_embed_near(near_focus)
+        x_far = self.patch_embed_far(far_focus)
+
+        x_near = x_near + pos_embed
+        x_far = x_far + pos_embed
 
         x_near_flat = x_near.flatten(1, 2)
         x_far_flat = x_far.flatten(1, 2)
@@ -295,6 +364,36 @@ class FocalCrossViTHybrid(nn.Module):
         fused_image = self.decoder(x_fused)
 
         return fused_image
+    B = near_focus.shape[0]
+
+    # Use separate patch embedding layers for each input
+    x_near = self.patch_embed_near(near_focus)
+    x_far = self.patch_embed_far(far_focus)
+
+    x_near = x_near + self.pos_embed
+    x_far = x_far + self.pos_embed
+
+    x_near_flat = x_near.flatten(1, 2)
+    x_far_flat = x_far.flatten(1, 2)
+
+    for cross_block in self.cross_blocks:
+        x_fused_flat = cross_block(x_near_flat, x_far_flat)
+        x_near_flat = 0.5 * x_near_flat + 0.5 * x_fused_flat
+        x_far_flat = 0.5 * x_far_flat + 0.5 * cross_block(x_far_flat, x_near_flat)
+
+    x_fused = (x_near_flat + x_far_flat) / 2
+    x_fused = x_fused.view(B, self.grid_size, self.grid_size, self.embed_dim)
+
+    for focal_block in self.focal_blocks:
+        x_fused = focal_block(x_fused)
+
+    x_fused = self.fusion_norm(x_fused)
+
+    x_fused = x_fused.permute(0, 3, 1, 2)
+
+    fused_image = self.decoder(x_fused)
+
+    return fused_image
 
 
 def create_model(img_size=224, **kwargs):
