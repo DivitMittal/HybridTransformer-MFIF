@@ -22,3 +22,6 @@ datasets/lytro*
 .crush/
 .serena*
 *local.json
+
+## Kaggle
+*outputs*
