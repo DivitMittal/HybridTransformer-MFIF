@@ -1,9 +1,20 @@
 {
-  "enabledMcpjsonServers": ["serena"],
+  "enabledMcpjsonServers": ["serena", "kaggle"],
+  "enableAllProjectMcpServers": true,
   "permissions": {
-    "allow": ["Bash(python:*)", "Bash(py2nb:*)", "Bash(sed:*)"],
+    "allow": [
+      "Bash(python:*)",
+      "Bash(py2nb:*)",
+      "Bash(sed:*)",
+      "Bash(cd:*)",
+
+      "mcp__kaggle__auth_check",
+      "mcp__kaggle__list_notebooks",
+      "mcp__kaggle__push_kernel",
+      "mcp__kaggle__get_notebook_status",
+      "mcp__kaggle__download_notebook_output"
+    ],
     "deny": [],
     "ask": []
-  },
-  "enableAllProjectMcpServers": true
+  }
 }
