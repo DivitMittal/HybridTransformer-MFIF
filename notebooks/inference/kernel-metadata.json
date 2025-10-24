@@ -1,0 +1,16 @@
+{
+  "title": "HybridTransformer MFIF Inference",
+  "id": "divitmittal/hybridtransformer-mfif-inference",
+  "code_file": "./main.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": ["divitmittal/lytro-multi-focal-images"],
+  "competition_sources": [],
+  "kernel_sources": ["divitmittal/hybridtransformer-mfif"],
+  "model_sources": []
+}
+
