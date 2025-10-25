@@ -123,19 +123,26 @@ for lib, status in visualization_status.items():
 
 #-
 # | ### Experiment Tracking Setup
-from kaggle_secrets import UserSecretsClient
-
-client = UserSecretsClient()
-wandb_api_key = client.get_secret("wandb")
+try:
+    from kaggle_secrets import UserSecretsClient
+    client = UserSecretsClient()
+    wandb_api_key = client.get_secret("wandb")
+    print("✅ Kaggle secrets: Loaded W&B API key")
+except (ImportError, Exception) as e:
+    wandb_api_key = None
+    print(f"⚠️ Kaggle secrets not available (running locally): {type(e).__name__}")
 
 try:
     import wandb
     WANDB_AVAILABLE = True
-    try:
-        wandb.login(key=wandb_api_key)
-        print("✅ Weights & Biases: Logged in successfully")
-    except:
-        print("⚠️ Weights & Biases: Available but login failed - will use anonymous mode")
+    if wandb_api_key:
+        try:
+            wandb.login(key=wandb_api_key)
+            print("✅ Weights & Biases: Logged in successfully")
+        except:
+            print("⚠️ Weights & Biases: Available but login failed - will use anonymous mode")
+    else:
+        print("⚠️ Weights & Biases: No API key available - will use anonymous mode")
 except ImportError:
     WANDB_AVAILABLE = False
     print("❌ Weights & Biases: Not available")

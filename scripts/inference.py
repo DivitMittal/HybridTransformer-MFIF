@@ -194,7 +194,9 @@ def load_model_architecture(config):
         if str(project_root) not in sys.path:
             sys.path.insert(0, str(project_root))
 
-        from training import FocalCrossViTHybrid
+        # Import from auxiliary model module (HuggingFace version)
+        sys.path.insert(0, str(script_dir / 'aux'))
+        from model_hf import FocalCrossViTHybrid
 
         model = FocalCrossViTHybrid(
             img_size=config.IMG_SIZE,
@@ -204,8 +206,7 @@ def load_model_architecture(config):
             depth_focal=config.DEPTH_FOCAL,
             num_heads=config.NUM_HEADS,
             focal_window=config.FOCAL_WINDOW,
-            focal_level=config.FOCAL_LEVEL,
-            use_pretrained=False  # Don't need pretrained weights for inference
+            focal_level=config.FOCAL_LEVEL
         ).to(config.DEVICE)
 
         print("✅ Model architecture loaded from training module")
