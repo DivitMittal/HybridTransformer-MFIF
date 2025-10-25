@@ -210,19 +210,35 @@ The implementation includes novel metrics specifically designed for transformer-
 ----
 HybridTransformer-MFIF/
 ├── scripts/
-│   ├── model.py          # Hybrid architecture implementation
-│   ├── data_loader.py    # Lytro dataset handling with augmentation
-│   ├── train.py          # Training script with advanced features
-│   ├── inference.py      # Inference and evaluation
-│   ├── losses.py         # Multi-component loss functions
-│   └── metrics.py        # Comprehensive evaluation metrics
+│   ├── training.py         # Main training script (compilable to notebook via py2nb)
+│   ├── inference.py        # Main inference script (compilable to notebook via py2nb)
+│   └── aux/               # Auxiliary modules
+│       ├── model.py        # Hybrid transformer architecture implementation
+│       ├── data_loader.py  # Lytro dataset handling with augmentation
+│       ├── train.py        # Training utilities and loops
+│       ├── inference.py    # Inference helper functions
+│       ├── losses.py       # Multi-component loss functions
+│       └── metrics.py      # Comprehensive evaluation metrics
+├── notebooks/
+│   ├── training/          # Training notebooks
+│   │   ├── main.ipynb     # Compiled training notebook
+│   │   └── kernel-metadata.json  # Kaggle kernel metadata
+│   └── inference/         # Inference notebooks
+│       ├── main.ipynb     # Compiled inference notebook
+│       └── kernel-metadata.json  # Kaggle kernel metadata
 ├── datasets/
-│   └── Lytro/           # Lytro dataset
-├── checkpoints/         # Model checkpoints (created during training)
-├── results/            # Inference outputs (created during inference)
-├── notebooks/          # Jupyter notebooks for experimentation
-├── flake/              # Nix configuration
-└── .github/            # CI/CD workflows
+│   └── lytro-multi-focal/ # Lytro multi-focus dataset
+├── assets/               # Visual assets and documentation
+│   ├── model_architecture.png      # Architecture diagram
+│   ├── model_computation_graph.png # Computation graph
+│   └── logo.png          # Project logo
+├── checkpoints/          # Model checkpoints (created during training)
+├── results/              # Inference outputs (created during inference)
+├── flake/                # Nix configuration files
+└── .github/              # CI/CD workflows
+    └── workflows/
+        ├── flake-check.yml        # Nix flake validation
+        └── flake-lock-update.yml  # Automated dependency updates
 ----
 
 == Key Features
@@ -269,10 +285,6 @@ The hybrid architecture is designed to achieve:
 * *Enhanced detail retention* through multi-scale processing
 * *Robust performance* across different scene types and lighting conditions
 
-
-
 == License
 
 This project is licensed under the MIT License - see the link:LICENSE[LICENSE] file for details.
-
-

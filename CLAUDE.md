@@ -7,7 +7,7 @@ This repository implements a hybrid transformer architecture combining Focal Tra
 ## Architecture Components
 
 ### Core Model Structure
-- **FocalCrossViTHybrid**: Main model class in `scripts/model.py`
+- **FocalCrossViTHybrid**: Main model class in `scripts/aux/model.py`
 - **Patch Embedding**: Converts images to patch tokens using `PatchEmbed` class
 - **Cross-Attention Blocks**: `CrossViTBlock` handles cross-modal attention between near/far images
 - **Focal Transformer Blocks**: `FocalTransformerBlock` applies spatial focal modulation
@@ -40,12 +40,11 @@ pip install -r requirements.txt
 
 ### Training and Development
 ```bash
-# Run main training script
-python scripts/main.py
+# Run training script
+python scripts/training.py
 
-# Run individual components
-python scripts/train.py     # Training loop
-python scripts/inference.py # Inference and evaluation
+# Run inference and evaluation
+python scripts/inference.py
 ```
 
 ### Testing and Validation
@@ -57,13 +56,33 @@ nix flake check --impure --all-systems --no-build
 ## File Structure and Key Files
 
 ### Core Implementation (`scripts/`)
+
+#### Main Scripts
+- `training.py`: Main training script with comprehensive pipeline (compiled to notebook via py2nb)
+- `inference.py`: Main inference and evaluation script (compiled to notebook via py2nb)
+
+#### Auxiliary Modules (`scripts/aux/`)
 - `model.py`: Complete hybrid transformer architecture
-- `main.py`: Main training script with comprehensive pipeline (compiled to notebook via py2nb)
 - `train.py`: Training utilities and loops
 - `data_loader.py`: Dataset handling and augmentation
 - `losses.py`: Multi-component loss functions
 - `metrics.py`: Evaluation metrics (PSNR, SSIM, QABF, etc.)
-- `inference.py`: Model inference and evaluation
+- `inference.py`: Inference helper functions and utilities
+
+### Notebooks (`notebooks/`)
+
+#### Training Notebooks (`notebooks/training/`)
+- `main.ipynb`: Jupyter notebook for model training (compiled from `scripts/training.py` via py2nb)
+- `kernel-metadata.json`: Kaggle kernel metadata for notebook execution
+
+#### Inference Notebooks (`notebooks/inference/`)
+- `main.ipynb`: Jupyter notebook for model inference and evaluation (compiled from `scripts/inference.py` via py2nb)
+- `kernel-metadata.json`: Kaggle kernel metadata for notebook execution
+
+### Assets (`assets/`)
+- `model_architecture.png`: Diagram of the hybrid transformer architecture
+- `model_computation_graph.png`: Computational graph visualization
+- `logo.png`: Project logo and branding
 
 ### Configuration and Environment
 - `pyproject.toml`: Python dependencies and project metadata
@@ -136,7 +155,7 @@ nix flake check --impure --all-systems --no-build
 
 ## Notebook Compilation (py2nb)
 
-The `scripts/main.py` file is a Python script with special comment syntax that can be compiled into a Jupyter notebook using the py2nb tool:
+The main scripts (`scripts/training.py` and `scripts/inference.py`) are Python scripts with special comment syntax that can be compiled into Jupyter notebooks using the py2nb tool:
 
 ### Comment Syntax
 - **`# |`** - Markdown cells (comments prefixed with `# |` become markdown)
@@ -145,12 +164,15 @@ The `scripts/main.py` file is a Python script with special comment syntax that c
 - **Regular code** - Everything else between delimiters becomes code cells
 
 ### Usage
-This allows the main training script to serve dual purposes:
-1. **Direct execution**: Run as a standard Python script with `python scripts/main.py`
+This allows the scripts to serve dual purposes:
+1. **Direct execution**: Run as standard Python scripts
+   - `python scripts/training.py` - Run training pipeline
+   - `python scripts/inference.py` - Run inference and evaluation
 2. **Notebook conversion**: Convert to `.ipynb` format for interactive development and sharing
+   - Compiled notebooks are stored in `notebooks/training/` and `notebooks/inference/` directories
 
 The notebook format is particularly useful for:
 - Step-by-step training visualization
 - Interactive parameter tuning
 - Educational demonstrations
-- Kaggle competition submissions
+- Kaggle kernel submissions (with kernel-metadata.json for configuration)
