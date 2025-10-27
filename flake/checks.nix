@@ -27,6 +27,8 @@
               "\\.jpeg"
               "\\.svg"
               "\\.gif"
+              ## Model Weights
+              "\\.pth"
             ];
           };
           check-case-conflicts.enable = true;
