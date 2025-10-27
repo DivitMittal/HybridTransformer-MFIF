@@ -75,7 +75,6 @@ import warnings
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
-# Set up device
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 print("\n🌟 INFERENCE ENVIRONMENT SETUP COMPLETE")
@@ -88,10 +87,7 @@ print("=" * 50)
 
 # | ## 2. HybridTransformer Model Architecture
 
-
 class ConvBlock(nn.Module):
-    """Convolution block with batch normalization and ReLU."""
-
     def __init__(self, inplane, outplane):
         super(ConvBlock, self).__init__()
         self.padding = (1, 1, 1, 1)
@@ -108,17 +104,7 @@ class ConvBlock(nn.Module):
         out = self.relu(out)
         return out
 
-
 class HybridTransformer(nn.Module):
-    """
-    Image Fusion CNN with pretrained ResNet-101 feature extractor.
-
-    Supports three fusion schemes:
-    - 0: MAX (for multi-focus, infrared-visual, medical images)
-    - 1: SUM
-    - 2: MEAN (for multi-exposure images)
-    """
-
     def __init__(self, resnet, fuse_scheme=0):
         super(HybridTransformer, self).__init__()
         self.fuse_scheme = fuse_scheme
@@ -126,13 +112,11 @@ class HybridTransformer(nn.Module):
         self.conv3 = ConvBlock(64, 64)
         self.conv4 = nn.Conv2d(64, 3, kernel_size=1, padding=0, stride=1, bias=True)
 
-        # Initialize parameters
         for m in self.modules():
             if isinstance(m, nn.Conv2d):
                 n = m.kernel_size[0] * m.kernel_size[1] * m.out_channels
                 m.weight.data.normal_(0, math.sqrt(2.0 / n))
 
-        # Initialize conv1 with pretrained resnet101 and freeze
         for p in resnet.parameters():
             p.requires_grad = False
         self.conv1 = resnet.conv1
@@ -140,7 +124,6 @@ class HybridTransformer(nn.Module):
         self.conv1.padding = (0, 0)
 
     def tensor_max(self, tensors):
-        """Element-wise maximum across tensors."""
         max_tensor = None
         for i, tensor in enumerate(tensors):
             if i == 0:
@@ -150,7 +133,6 @@ class HybridTransformer(nn.Module):
         return max_tensor
 
     def tensor_sum(self, tensors):
-        """Element-wise sum across tensors."""
         sum_tensor = None
         for i, tensor in enumerate(tensors):
             if i == 0:
@@ -160,7 +142,6 @@ class HybridTransformer(nn.Module):
         return sum_tensor
 
     def tensor_mean(self, tensors):
-        """Element-wise mean across tensors."""
         sum_tensor = None
         for i, tensor in enumerate(tensors):
             if i == 0:
@@ -170,74 +151,50 @@ class HybridTransformer(nn.Module):
         return sum_tensor / len(tensors)
 
     def operate(self, operator, tensors):
-        """Apply operator to each tensor."""
         return [operator(tensor) for tensor in tensors]
 
     def tensor_padding(self, tensors, padding=(1, 1, 1, 1), mode="constant", value=0):
-        """Apply padding to each tensor."""
         return [F.pad(tensor, padding, mode=mode, value=value) for tensor in tensors]
 
     def forward(self, *tensors):
-        """
-        Forward pass through HybridTransformer.
-
-        Args:
-            *tensors: Variable number of input images (B, C, H, W)
-
-        Returns:
-            Fused image (B, C, H, W)
-        """
-        # Feature extraction
         outs = self.tensor_padding(
             tensors=tensors, padding=(3, 3, 3, 3), mode="replicate"
         )
         outs = self.operate(self.conv1, outs)
         outs = self.operate(self.conv2, outs)
 
-        # Feature fusion
-        if self.fuse_scheme == 0:  # MAX
+        if self.fuse_scheme == 0:
             out = self.tensor_max(outs)
-        elif self.fuse_scheme == 1:  # SUM
+        elif self.fuse_scheme == 1:
             out = self.tensor_sum(outs)
-        elif self.fuse_scheme == 2:  # MEAN
+        elif self.fuse_scheme == 2:
             out = self.tensor_mean(outs)
         else:
             out = self.tensor_max(outs)
 
-        # Feature reconstruction
         out = self.conv3(out)
         out = self.conv4(out)
         return out
-
 
 print("✅ HybridTransformer model architecture defined")
 
 # -
 # | ## 3. Configuration for Inference
 
-
 class InferenceConfig:
-    """Configuration class for inference settings"""
-
-    # Dataset and model paths
     DATA_ROOT = "datasets/lytro-multi-focal"
     MODEL_PATH = "models/model_max.pth"
 
-    # Inference parameters
     BATCH_SIZE = 4
-    FUSE_SCHEME = 0  # 0=MAX (multi-focus), 1=SUM, 2=MEAN (multi-exposure)
+    FUSE_SCHEME = 0
 
-    # Normalization (ImageNet standard)
     MEAN = [0.485, 0.456, 0.406]
     STD = [0.229, 0.224, 0.225]
 
-    # Device configuration
     DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     SEED = 42
 
     def __post_init__(self):
-        """Validate configuration after initialization"""
-        # Check for dataset path
         if not Path(self.DATA_ROOT).exists():
             alt_paths = [
                 "../datasets/lytro-multi-focal",
@@ -254,7 +211,6 @@ class InferenceConfig:
             else:
                 print(f"⚠️  Warning: DATA_ROOT not found at {self.DATA_ROOT}")
 
-        # Check for model path
         if not Path(self.MODEL_PATH).exists():
             alt_model_paths = [
                 "models/model_max.pth",
@@ -270,8 +226,6 @@ class InferenceConfig:
             else:
                 print(f"⚠️  Warning: MODEL_PATH not found at {self.MODEL_PATH}")
 
-
-# Initialize configuration
 cfg = InferenceConfig()
 cfg.__post_init__()
 
@@ -285,17 +239,13 @@ print(f"   🔀 Fusion scheme: {['MAX', 'SUM', 'MEAN'][cfg.FUSE_SCHEME]}")
 # -
 # | ## 4. Dataset for Inference
 
-
 class LytroInferenceDataset(Dataset):
-    """Dataset for loading Lytro multi-focus image pairs"""
-
     def __init__(self, root_dir, transform=None):
         self.root_dir = Path(root_dir)
         self.transform = transform
         self.image_pairs = []
 
-        # Load main series (lytro-XX-A.jpg, lytro-XX-B.jpg)
-        for i in range(1, 21):  # lytro-01 to lytro-20
+        for i in range(1, 21):
             near_path = self.root_dir / f"lytro-{i:02d}-A.jpg"
             far_path = self.root_dir / f"lytro-{i:02d}-B.jpg"
 
@@ -316,33 +266,26 @@ class LytroInferenceDataset(Dataset):
     def __getitem__(self, idx):
         pair_info = self.image_pairs[idx]
 
-        # Load images
         near_image = Image.open(pair_info["near"]).convert("RGB")
         far_image = Image.open(pair_info["far"]).convert("RGB")
 
-        # Apply transforms
         if self.transform:
             near_image = self.transform(near_image)
             far_image = self.transform(far_image)
 
         return near_image, far_image
 
-
 # -
 # | ## 5. Model Loading
 
-
 def load_HybridTransformer_model(model_path, config):
-    """Load HybridTransformer model from checkpoint"""
     print(f"🔄 Loading HybridTransformer model from: {model_path}")
 
-    # Check if model file exists
     if not os.path.exists(model_path):
         print(f"❌ Model file not found: {model_path}")
         return None
 
     try:
-        # Create HybridTransformer model with pretrained ResNet-101
         print("📥 Loading pretrained ResNet-101...")
         resnet = models.resnet101(weights=models.ResNet101_Weights.IMAGENET1K_V1)
 
@@ -351,7 +294,6 @@ def load_HybridTransformer_model(model_path, config):
         )
         model = HybridTransformer(resnet, fuse_scheme=config.FUSE_SCHEME)
 
-        # Load checkpoint
         print("📂 Loading model weights...")
         state_dict = torch.load(model_path, map_location=config.DEVICE)
         model.load_state_dict(state_dict)
@@ -375,35 +317,25 @@ def load_HybridTransformer_model(model_path, config):
         traceback.print_exc()
         return None
 
-
 # -
 # | ## 6. Helper Functions
 
-
 def denormalize(tensor, mean, std):
-    """Denormalize tensor for visualization"""
     mean_t = torch.tensor(mean).view(3, 1, 1).to(tensor.device)
     std_t = torch.tensor(std).view(3, 1, 1).to(tensor.device)
     return torch.clamp(tensor * std_t + mean_t, 0, 1)
 
-
 def create_pseudo_gt(near, far):
-    """Create pseudo ground truth by averaging focused regions"""
     return (near + far) / 2.0
-
 
 # -
 # | ## 7. Comprehensive MFIF Metrics
 
-
 class MFIFMetrics:
-    """Comprehensive metrics for Multi-Focus Image Fusion evaluation"""
-
     def __init__(self):
         self.reset()
 
     def reset(self):
-        """Reset all metric accumulations"""
         self.psnr_scores = []
         self.ssim_scores = []
         self.vif_scores = []
@@ -413,7 +345,6 @@ class MFIFMetrics:
         self.mutual_info_scores = []
 
     def compute_psnr(self, pred, target):
-        """Compute Peak Signal-to-Noise Ratio"""
         pred_np = pred.detach().cpu().numpy().transpose(1, 2, 0)
         target_np = target.detach().cpu().numpy().transpose(1, 2, 0)
         pred_np = np.clip(pred_np, 0, 1)
@@ -421,7 +352,6 @@ class MFIFMetrics:
         return psnr(target_np, pred_np, data_range=1.0)
 
     def compute_ssim(self, pred, target):
-        """Compute Structural Similarity Index"""
         pred_np = pred.detach().cpu().numpy().transpose(1, 2, 0)
         target_np = target.detach().cpu().numpy().transpose(1, 2, 0)
         pred_np = np.clip(pred_np, 0, 1)
@@ -429,7 +359,6 @@ class MFIFMetrics:
         return skimage_ssim(target_np, pred_np, channel_axis=2, data_range=1.0)
 
     def compute_vif(self, pred, target):
-        """Compute Visual Information Fidelity"""
         pred_gray = torch.mean(pred, dim=0).detach().cpu().numpy()
         target_gray = torch.mean(target, dim=0).detach().cpu().numpy()
         pred_gray = np.clip(pred_gray, 0, 1)
@@ -451,7 +380,6 @@ class MFIFMetrics:
         return np.mean(vif_map)
 
     def compute_qabf(self, fused, imageA, imageB):
-        """Compute Quality Assessment Based on Fusion (gradient-based quality)"""
         fused_gray = torch.mean(fused, dim=0).detach().cpu().numpy()
         imageA_gray = torch.mean(imageA, dim=0).detach().cpu().numpy()
         imageB_gray = torch.mean(imageB, dim=0).detach().cpu().numpy()
@@ -484,14 +412,12 @@ class MFIFMetrics:
         return QABF
 
     def compute_spatial_frequency(self, img):
-        """Compute Spatial Frequency (measures image activity)"""
         img_gray = torch.mean(img, dim=0).detach().cpu().numpy()
         RF = np.mean(np.diff(img_gray, axis=1) ** 2)
         CF = np.mean(np.diff(img_gray, axis=0) ** 2)
         return np.sqrt(RF + CF)
 
     def compute_edge_intensity(self, img):
-        """Compute Edge Intensity (measures sharpness)"""
         img_gray = torch.mean(img, dim=0).detach().cpu().numpy()
         sobel_x = cv2.Sobel(img_gray, cv2.CV_64F, 1, 0, ksize=3)
         sobel_y = cv2.Sobel(img_gray, cv2.CV_64F, 0, 1, ksize=3)
@@ -499,7 +425,6 @@ class MFIFMetrics:
         return np.mean(edge_intensity)
 
     def compute_mutual_information(self, img1, img2):
-        """Compute Mutual Information (measures information transfer)"""
         img1_gray = torch.mean(img1, dim=0).detach().cpu().numpy()
         img2_gray = torch.mean(img2, dim=0).detach().cpu().numpy()
 
@@ -516,7 +441,6 @@ class MFIFMetrics:
         return np.sum(pxy[nzs] * np.log(pxy[nzs] / px_py[nzs]))
 
     def update(self, fused_batch, near_batch, far_batch, target_batch=None):
-        """Update metrics with a batch of fused images"""
         batch_size = fused_batch.size(0)
 
         for i in range(batch_size):
@@ -541,7 +465,6 @@ class MFIFMetrics:
             self.mutual_info_scores.append((mi_near + mi_far) / 2)
 
     def compute(self):
-        """Compute final aggregated metrics"""
         metrics = {
             "PSNR": np.mean(self.psnr_scores),
             "SSIM": np.mean(self.ssim_scores),
@@ -555,15 +478,12 @@ class MFIFMetrics:
         }
         return metrics
 
-
 print("✅ Metrics class defined")
 
 # -
 # | ## 8. Evaluation Functions
 
-
 def evaluate_model(model, data_loader, config):
-    """Evaluate model performance with comprehensive MFIF metrics"""
     model.eval()
     metrics_tracker = MFIFMetrics()
 
@@ -574,18 +494,14 @@ def evaluate_model(model, data_loader, config):
         for batch_idx, (near, far) in enumerate(tqdm(data_loader, desc="Evaluating")):
             near, far = near.to(config.DEVICE), far.to(config.DEVICE)
 
-            # Model inference - HybridTransformer takes two inputs
             fused = model(near, far)
 
-            # Denormalize for metrics calculation
             fused_denorm = denormalize(fused, config.MEAN, config.STD)
             near_denorm = denormalize(near, config.MEAN, config.STD)
             far_denorm = denormalize(far, config.MEAN, config.STD)
 
-            # Update metrics
             metrics_tracker.update(fused_denorm, near_denorm, far_denorm)
 
-    # Compute final metrics
     final_metrics = metrics_tracker.compute()
 
     print(f"\n📊 Comprehensive Evaluation Results:")
@@ -605,24 +521,19 @@ def evaluate_model(model, data_loader, config):
 
     return final_metrics
 
-
 def visualize_inference_results(model, data_loader, config, num_samples=4):
-    """Visualize model inference results"""
     model.eval()
 
     print("🎨 Generating inference visualizations...")
 
-    # Get sample data
     sample_batch = next(iter(data_loader))
     near_batch, far_batch = sample_batch[0][:num_samples].to(
         config.DEVICE
     ), sample_batch[1][:num_samples].to(config.DEVICE)
 
     with torch.no_grad():
-        # Generate fusion results
         fused_batch = model(near_batch, far_batch)
 
-        # Create visualization
         fig, axes = plt.subplots(3, num_samples, figsize=(4 * num_samples, 12))
         fig.suptitle(
             "🎯 HybridTransformer Multi-Focus Image Fusion: Inference Results",
@@ -630,7 +541,6 @@ def visualize_inference_results(model, data_loader, config, num_samples=4):
             fontweight="bold",
         )
 
-        # Denormalization for display
         def denorm_and_show(tensor, ax, title):
             img = denormalize(tensor, config.MEAN, config.STD)
             ax.imshow(img.cpu().permute(1, 2, 0))
@@ -648,25 +558,20 @@ def visualize_inference_results(model, data_loader, config, num_samples=4):
     print("✅ Visualization complete!")
     return fused_batch
 
-
 def create_fusion_comparison(model, data_loader, config):
-    """Create detailed fusion comparison with baseline methods"""
     model.eval()
 
     print("🔬 Creating fusion comparison...")
 
-    # Get sample data
     sample_batch = next(iter(data_loader))
     near, far = sample_batch[0][:2].to(config.DEVICE), sample_batch[1][:2].to(
         config.DEVICE
     )
 
     with torch.no_grad():
-        # Generate different fusion methods
         HybridTransformer_fusion = model(near, far)
         simple_average = (near + far) / 2
 
-        # Create comparison visualization
         fig, axes = plt.subplots(2, 4, figsize=(16, 8))
         fig.suptitle(
             "🎯 Multi-Focus Image Fusion Comparison", fontsize=16, fontweight="bold"
@@ -699,7 +604,6 @@ def create_fusion_comparison(model, data_loader, config):
 
     print("✅ Comparison complete!")
 
-
 # -
 # | ## 9. Main Inference Pipeline
 
@@ -709,7 +613,6 @@ if __name__ == "__main__":
     print("=" * 80)
 
     try:
-        # Set random seeds for reproducibility
         torch.manual_seed(cfg.SEED)
         np.random.seed(cfg.SEED)
         if torch.cuda.is_available():
@@ -717,12 +620,10 @@ if __name__ == "__main__":
 
         print(f"🎲 Random seed set to: {cfg.SEED}")
 
-        # Create inference transform
         inference_transform = transforms.Compose(
             [transforms.ToTensor(), transforms.Normalize(mean=cfg.MEAN, std=cfg.STD)]
         )
 
-        # Create inference dataset and dataloader
         print("\n📊 Creating inference dataset...")
         inference_dataset = LytroInferenceDataset(
             root_dir=cfg.DATA_ROOT, transform=inference_transform
@@ -732,13 +633,12 @@ if __name__ == "__main__":
             inference_dataset,
             batch_size=cfg.BATCH_SIZE,
             shuffle=False,
-            num_workers=0,  # Disabled to avoid NumPy compatibility issues
+            num_workers=0,
             pin_memory=torch.cuda.is_available(),
         )
 
         print(f"✅ Inference dataset ready: {len(inference_dataset)} samples")
 
-        # Load HybridTransformer model
         print("\n🔄 Loading HybridTransformer model...")
         model = load_HybridTransformer_model(cfg.MODEL_PATH, cfg)
 
@@ -746,26 +646,21 @@ if __name__ == "__main__":
             print("❌ Could not load HybridTransformer model. Exiting...")
             exit(1)
 
-        # Run evaluation
         print("\n🔬 Running model evaluation...")
         metrics_results = evaluate_model(model, inference_loader, cfg)
 
-        # Generate visualizations
         print("\n🎨 Generating visualizations...")
         fused_examples = visualize_inference_results(model, inference_loader, cfg)
         create_fusion_comparison(model, inference_loader, cfg)
 
-        # Create final summary
         print(f"\n🎊 INFERENCE COMPLETE!")
         print(f"=" * 80)
 
-        # Final summary visualization
         fig, axes = plt.subplots(2, 2, figsize=(16, 12))
         fig.suptitle(
             "🎊 HybridTransformer Inference Summary", fontsize=18, fontweight="bold"
         )
 
-        # 1. Fidelity Metrics
         fidelity_metrics = ["PSNR (dB)", "SSIM × 100", "VIF × 100"]
         fidelity_values = [
             metrics_results["PSNR"],
@@ -792,7 +687,6 @@ if __name__ == "__main__":
                 fontweight="bold",
             )
 
-        # 2. Fusion Quality Metrics
         fusion_metrics = ["QABF", "MI", "SF × 10"]
         fusion_values = [
             metrics_results["QABF"],
@@ -819,7 +713,6 @@ if __name__ == "__main__":
                 fontweight="bold",
             )
 
-        # 3. Model Summary
         axes[1, 0].axis("off")
         model_summary = f"""🎯 MODEL SUMMARY:
 
@@ -850,7 +743,6 @@ if __name__ == "__main__":
             bbox=dict(boxstyle="round", facecolor="lightblue", alpha=0.8),
         )
 
-        # 4. Sample Fusion Result
         if len(fused_examples) > 0:
             sample_result = denormalize(fused_examples[0], cfg.MEAN, cfg.STD).cpu()
             axes[1, 1].imshow(sample_result.permute(1, 2, 0))
@@ -860,7 +752,6 @@ if __name__ == "__main__":
         plt.tight_layout()
         plt.show()
 
-        # Print comprehensive results
         print(f"\n🎯 Final Performance Summary:")
         print(f"   📊 PSNR: {metrics_results['PSNR']:.2f} dB")
         print(f"   📊 SSIM: {metrics_results['SSIM']:.4f}")

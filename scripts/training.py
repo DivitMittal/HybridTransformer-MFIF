@@ -78,7 +78,6 @@ print(f"👁️ OpenCV version: {cv2.__version__}")
 # | ### Advanced Visualization Libraries
 from collections import defaultdict
 
-# Optional visualization libraries with graceful fallbacks
 visualization_status = {}
 
 try:
@@ -150,7 +149,6 @@ print(f"📈 Experiment tracking enabled: {WANDB_AVAILABLE}")
 import warnings
 warnings.filterwarnings("ignore", category=UserWarning)
 
-# Set up device
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 print("\n🌟 ENVIRONMENT SETUP COMPLETE")
@@ -166,38 +164,34 @@ print("=" * 50)
 # | ## 2. Enhanced Configuration for Data-Scarce Training
 
 class Config:
-    # DATA_ROOT = "../datasets/lytro-multi-focal"
     DATA_ROOT = "/kaggle/input/lytro-multi-focal-images"
     IMG_SIZE = 224
     PATCH_SIZE = 16
-    BATCH_SIZE = 4  # Reduced for synthetic data memory requirements
-    EPOCHS = 40  # Optimized for efficient training
-    LR = 5e-5  # Lower learning rate for transfer learning
-    WEIGHT_DECAY = 5e-4  # Heavy regularization for data-scarce scenario
+    BATCH_SIZE = 4
+    EPOCHS = 40
+    LR = 5e-5
+    WEIGHT_DECAY = 5e-4
     EMBED_DIM = 768
-    DEPTH_CROSS = 3  # Reduced model complexity
-    DEPTH_FOCAL = 4  # Reduced model complexity
+    DEPTH_CROSS = 3
+    DEPTH_FOCAL = 4
     NUM_HEADS = 12
     FOCAL_WINDOW = 9
     FOCAL_LEVEL = 3
     USE_WANDB = True and WANDB_AVAILABLE
-    USE_AMP = False  # Automatic Mixed Precision - Disabled to fix dtype mismatch
-    GRAD_CLIP_NORM = 0.3  # Aggressive gradient clipping
-    SAVE_INTERVAL = 5  # More frequent checkpointing
+    USE_AMP = False
+    GRAD_CLIP_NORM = 0.3
+    SAVE_INTERVAL = 5
     DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     SEED = 42
 
-    # Progressive training parameters
-    WARMUP_EPOCHS = 8  # Optimized warmup for transfer learning
+    WARMUP_EPOCHS = 8
     PROGRESSIVE_RESIZE = True
-    INITIAL_IMG_SIZE = 96   # Start even smaller for synthetic data
+    INITIAL_IMG_SIZE = 96
 
-    # Transfer learning parameters
     USE_PRETRAINED = True
-    FREEZE_BACKBONE_EPOCHS = 12  # Optimized freeze period for pre-trained layers
+    FREEZE_BACKBONE_EPOCHS = 12
 
-    # Heavy regularization parameters
-    DROPOUT_RATE = 0.4  # Heavy dropout
+    DROPOUT_RATE = 0.4
     LABEL_SMOOTHING = 0.1
     MIXUP_ALPHA = 0.2
 
@@ -206,12 +200,11 @@ class Config:
     DEBUG_BATCH_SIZE = 2
 
     def __post_init__(self):
-        """Validate configuration after initialization"""
         if self.DEBUG_MODE:
             self.EPOCHS = self.DEBUG_EPOCHS
             self.BATCH_SIZE = self.DEBUG_BATCH_SIZE
             self.SAVE_INTERVAL = 1
-            self.USE_WANDB = False  # Disable W&B in debug mode
+            self.USE_WANDB = False
 
         if not Path(self.DATA_ROOT).exists():
             alt_paths = [
@@ -227,7 +220,6 @@ class Config:
 #-
 # | ### Initialize Configuration Object
 
-# Initialize global configuration
 cfg = Config()
 
 print("⚙️ CONFIGURATION INITIALIZED")
@@ -291,7 +283,7 @@ print(f"  • Debug mode: {'ON' if cfg.DEBUG_MODE else 'OFF'}")
 # | ### Calculate Memory Requirements
 
 patches = (cfg.IMG_SIZE // cfg.PATCH_SIZE) ** 2
-estimated_memory = cfg.BATCH_SIZE * patches * cfg.EMBED_DIM * 4 / (1024**2)  # Rough estimate in MB
+estimated_memory = cfg.BATCH_SIZE * patches * cfg.EMBED_DIM * 4 / (1024**2)
 print(f"\n📊 ESTIMATED MEMORY:")
 print(f"  • Per-batch feature memory: ~{estimated_memory:.1f} MB")
 print(f"  • Model parameters: ~{(cfg.EMBED_DIM * cfg.EMBED_DIM * (cfg.DEPTH_CROSS + cfg.DEPTH_FOCAL) * 4) / (1024**2):.1f} MB")
@@ -301,10 +293,8 @@ print("=" * 50)
 #-
 # | ### Apply Configuration and Set Random Seeds
 
-# Apply post-initialization logic
 cfg.__post_init__()
 
-# Set random seeds for reproducibility
 torch.manual_seed(cfg.SEED)
 np.random.seed(cfg.SEED)
 random.seed(cfg.SEED)
@@ -320,29 +310,23 @@ print(f"Configuration: {cfg.IMG_SIZE}x{cfg.IMG_SIZE}, BS={cfg.BATCH_SIZE}, Epoch
 # | This section implements advanced synthetic multi-focus image pair generation for training data augmentation.
 
 class SyntheticFocusGenerator:
-    """Generate synthetic multi-focus pairs from single sharp images"""
-
     def __init__(self, blur_range=(0.5, 4.0), depth_complexity='medium', quality_threshold=0.1):
         self.blur_range = blur_range
         self.depth_complexity = depth_complexity
         self.quality_threshold = quality_threshold
 
     def create_depth_map(self, height, width, complexity='medium', seed=None):
-        """Create realistic depth maps for focus simulation"""
         if seed is not None:
             np.random.seed(seed)
 
         if complexity == 'simple':
-            # Simple radial depth gradient
             center_y, center_x = height // 2, width // 2
             y, x = np.ogrid[:height, :width]
             depth_map = np.sqrt((x - center_x)**2 + (y - center_y)**2)
             depth_map = depth_map / depth_map.max()
-            # Add slight randomization
             depth_map += np.random.normal(0, 0.05, (height, width))
 
         elif complexity == 'medium':
-            # Multi-blob depth with structured noise
             depth_map = np.zeros((height, width))
             num_blobs = random.randint(2, 5)
 
@@ -356,33 +340,27 @@ class SyntheticFocusGenerator:
                 blob = np.exp(-((x-center_x)**2 + (y-center_y)**2) / (2*size**2))
                 depth_map += blob * intensity
 
-            # Add structured noise
             depth_map += np.random.normal(0, 0.1, (height, width))
             depth_map = gaussian_filter(depth_map, sigma=2)
 
-        else:  # complex
-            # Fractal-like depth patterns using random walk
+        else:
             depth_map = np.random.random((height//4, width//4))
 
-            # Upscale with interpolation - use numpy instead of scipy.zoom
             try:
                 from scipy.ndimage import zoom
                 depth_map = zoom(depth_map, 4, order=3)
             except ImportError:
-                # Fallback: use numpy resize with interpolation
                 from PIL import Image as PILImage
                 temp_img = PILImage.fromarray((depth_map * 255).astype(np.uint8))
                 temp_img = temp_img.resize((width, height), PILImage.BICUBIC)
                 depth_map = np.array(temp_img).astype(np.float32) / 255.0
 
-            # Add fine-scale details
             fine_details = np.random.normal(0, 0.15, (height, width))
             fine_details = gaussian_filter(fine_details, sigma=1)
             depth_map += fine_details
 
             depth_map = gaussian_filter(depth_map, sigma=3)
 
-        # Normalize to [0, 1] range
         depth_map = np.clip(depth_map, 0, None)
         if depth_map.max() > 0:
             depth_map = depth_map / depth_map.max()
@@ -390,32 +368,26 @@ class SyntheticFocusGenerator:
         return depth_map.astype(np.float32)
 
     def apply_variable_blur(self, image, depth_map, focus_point=0.5, blur_strength=2.0):
-        """Apply variable blur based on depth map and focus point"""
         image_np = np.array(image)
         if len(image_np.shape) == 2:
             image_np = np.expand_dims(image_np, axis=2)
 
         height, width = image_np.shape[:2]
 
-        # Calculate blur amount for each pixel
         blur_distance = np.abs(depth_map - focus_point)
         blur_map = blur_distance * blur_strength
         blur_map = np.clip(blur_map, 0, self.blur_range[1])
 
-        # Apply blur efficiently using discrete levels
         blurred = np.zeros_like(image_np, dtype=np.float32)
         unique_blur_levels = np.linspace(0, blur_map.max(), 20)
 
         for blur_level in unique_blur_levels:
             if blur_level <= 0.1:
-                # No blur
                 mask = blur_map <= 0.1
                 blurred[mask] = image_np[mask].astype(np.float32)
             else:
-                # Find pixels that need this blur level
                 mask = np.abs(blur_map - blur_level) <= (blur_map.max() / 20)
                 if np.any(mask):
-                    # Apply Gaussian blur to each channel
                     for c in range(image_np.shape[2]):
                         blurred_channel = gaussian_filter(
                             image_np[:,:,c].astype(np.float32),
@@ -423,7 +395,6 @@ class SyntheticFocusGenerator:
                         )
                         blurred[:,:,c][mask] = blurred_channel[mask]
 
-        # Handle any remaining pixels (fallback)
         unprocessed = (blurred.sum(axis=2) == 0)
         if np.any(unprocessed):
             blurred[unprocessed] = image_np[unprocessed].astype(np.float32)
@@ -431,15 +402,12 @@ class SyntheticFocusGenerator:
         return Image.fromarray(np.clip(blurred, 0, 255).astype(np.uint8))
 
     def calculate_focus_quality(self, image):
-        """Calculate focus quality score using Laplacian variance"""
         try:
             gray = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2GRAY)
             laplacian_var = cv2.Laplacian(gray, cv2.CV_64F).var()
             return laplacian_var
         except Exception as e:
-            # Fallback: use PIL and numpy for focus quality calculation
             gray = np.array(image.convert('L')).astype(np.float64)
-            # Simple Laplacian kernel
             laplacian_kernel = np.array([[0, -1, 0], [-1, 4, -1], [0, -1, 0]])
             laplacian = ndimage.convolve(gray, laplacian_kernel)
             return laplacian.var()
@@ -454,33 +422,27 @@ class SyntheticFocusGenerator:
 
         for attempt in range(max_attempts):
             try:
-                # Generate depth map
                 depth_map = self.create_depth_map(height, width, self.depth_complexity)
 
-                # Generate focus pairs with randomized parameters
                 blur_strength = random.uniform(1.5, 4.0)
 
-                # Add slight randomization to focus points
                 near_focus = focus_near + random.uniform(-0.1, 0.1)
                 far_focus = focus_far + random.uniform(-0.1, 0.1)
                 near_focus = np.clip(near_focus, 0.0, 0.4)
                 far_focus = np.clip(far_focus, 0.6, 1.0)
 
-                # Generate blurred images
                 near_focused = self.apply_variable_blur(sharp_image, depth_map, near_focus, blur_strength)
                 far_focused = self.apply_variable_blur(sharp_image, depth_map, far_focus, blur_strength)
 
                 if validate_quality:
-                    # Calculate quality scores
                     near_quality = self.calculate_focus_quality(near_focused)
                     far_quality = self.calculate_focus_quality(far_focused)
                     original_quality = self.calculate_focus_quality(sharp_image)
 
-                    # Ensure reasonable quality degradation
                     if (near_quality < original_quality * 0.3 or
                         far_quality < original_quality * 0.3 or
                         abs(near_quality - far_quality) < original_quality * 0.1):
-                        continue  # Try again with different parameters
+                        continue
 
                     quality_scores = {
                         'near': near_quality,
@@ -499,20 +461,17 @@ class SyntheticFocusGenerator:
                     print(f"Full error details: {type(e).__name__}: {e}")
                 continue
 
-        # Fallback: return original image with minimal processing
         print("Warning: All generation attempts failed, returning minimal blur")
         try:
             minimal_blur = self.apply_variable_blur(sharp_image, np.ones((height, width)) * 0.5, 0.3, 1.0)
             return sharp_image, minimal_blur, np.ones((height, width)) * 0.5, None
         except Exception as e:
             print(f"Even fallback failed: {e}")
-            # Ultimate fallback: just return original image twice
             return sharp_image, sharp_image, np.ones((height, width)) * 0.5, None
 
 #-
 # | ### Initialize Synthetic Focus Generator
 
-# Initialize the synthetic focus generator
 focus_generator = SyntheticFocusGenerator(
     blur_range=(0.5, 4.0),
     depth_complexity='medium',
@@ -560,15 +519,12 @@ print("=" * 50)
 # | Sophisticated augmentation strategies specifically designed for multi-focus image fusion.
 
 class FocusAwareAugmentation:
-    """Advanced augmentation specifically designed for multi-focus image fusion"""
-
     def __init__(self, img_size=224, is_training=True, augment_strength='heavy', preserve_focus_ratio=0.3):
         self.img_size = img_size
         self.is_training = is_training
         self.strength = augment_strength
         self.preserve_ratio = preserve_focus_ratio
 
-        # Base transforms
         self.base_transform = transforms.Compose([
             transforms.Resize((img_size, img_size)),
             transforms.ToTensor(),
@@ -578,11 +534,9 @@ class FocusAwareAugmentation:
             mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]
         )
 
-        # Configure augmentation parameters based on strength
         self._configure_augmentation_params()
 
     def _configure_augmentation_params(self):
-        """Configure augmentation parameters based on specified strength"""
         if self.strength == 'heavy':
             self.geometric_params = {
                 'flip_prob': 0.8,
@@ -619,7 +573,7 @@ class FocusAwareAugmentation:
                 'noise_prob': 0.3,
                 'blur_prob': 0.2,
             }
-        else:  # light
+        else:
             self.geometric_params = {
                 'flip_prob': 0.5,
                 'rotation_range': 10,
@@ -639,25 +593,20 @@ class FocusAwareAugmentation:
             }
 
     def apply_synchronized_geometric_transforms(self, near_img, far_img):
-        """Apply geometric transformations that are synchronized between image pairs"""
-        # Horizontal flip
         if random.random() < self.geometric_params['flip_prob']:
             near_img = transforms.functional.hflip(near_img)
             far_img = transforms.functional.hflip(far_img)
 
-        # Vertical flip (less common for natural images)
         if random.random() < self.geometric_params['flip_prob'] * 0.3:
             near_img = transforms.functional.vflip(near_img)
             far_img = transforms.functional.vflip(far_img)
 
-        # Rotation
         if random.random() < 0.8:
             angle = random.uniform(-self.geometric_params['rotation_range'],
                                  self.geometric_params['rotation_range'])
             near_img = transforms.functional.rotate(near_img, angle)
             far_img = transforms.functional.rotate(far_img, angle)
 
-        # Random resized crop (synchronized)
         if random.random() < 0.9:
             crop_params = transforms.RandomResizedCrop.get_params(
                 near_img,
@@ -668,7 +617,6 @@ class FocusAwareAugmentation:
             near_img = transforms.functional.resized_crop(near_img, i, j, h, w, (self.img_size, self.img_size))
             far_img = transforms.functional.resized_crop(far_img, i, j, h, w, (self.img_size, self.img_size))
 
-        # Affine transformation (shear)
         if random.random() < 0.3:
             shear = random.uniform(-self.geometric_params['shear_range'],
                                  self.geometric_params['shear_range'])
@@ -678,44 +626,35 @@ class FocusAwareAugmentation:
         return near_img, far_img
 
     def apply_independent_photometric_transforms(self, near_img, far_img):
-        """Apply photometric transformations independently to simulate different lighting"""
-        # Independent color jittering for each image
         for img_name, img in [('near', near_img), ('far', far_img)]:
-            # Brightness
             if random.random() < 0.7:
                 factor = random.uniform(1 - self.photometric_params['brightness_range'],
                                       1 + self.photometric_params['brightness_range'])
                 img = ImageEnhance.Brightness(img).enhance(factor)
 
-            # Contrast
             if random.random() < 0.7:
                 factor = random.uniform(1 - self.photometric_params['contrast_range'],
                                       1 + self.photometric_params['contrast_range'])
                 img = ImageEnhance.Contrast(img).enhance(factor)
 
-            # Saturation
             if random.random() < 0.6:
                 factor = random.uniform(1 - self.photometric_params['saturation_range'],
                                       1 + self.photometric_params['saturation_range'])
                 img = ImageEnhance.Color(img).enhance(factor)
 
-            # Gamma correction
             if random.random() < 0.4:
                 gamma = random.uniform(*self.photometric_params['gamma_range'])
                 img_array = np.array(img).astype(np.float32) / 255.0
                 img_array = np.power(img_array, gamma)
                 img = Image.fromarray((img_array * 255).astype(np.uint8))
 
-            # Add noise
             if random.random() < self.photometric_params['noise_prob']:
                 img = self._add_noise(img)
 
-            # Slight blur to simulate camera imperfections
             if random.random() < self.photometric_params['blur_prob']:
                 radius = random.uniform(0.5, 1.5)
                 img = img.filter(ImageFilter.GaussianBlur(radius=radius))
 
-            # Update the image
             if img_name == 'near':
                 near_img = img
             else:
@@ -724,16 +663,13 @@ class FocusAwareAugmentation:
         return near_img, far_img
 
     def _add_noise(self, img, noise_type='gaussian'):
-        """Add realistic noise to images"""
         img_array = np.array(img).astype(np.float32)
 
         if noise_type == 'gaussian':
             noise = np.random.normal(0, random.uniform(3, 10), img_array.shape)
         elif noise_type == 'poisson':
-            # Poisson noise (more realistic for digital cameras)
             noise = np.random.poisson(img_array / 10.0) * 10.0 - img_array
         else:
-            # Salt and pepper noise
             prob = random.uniform(0.01, 0.03)
             noise = np.zeros_like(img_array)
             salt_pepper = np.random.random(img_array.shape[:2])
@@ -746,33 +682,23 @@ class FocusAwareAugmentation:
         return Image.fromarray(noisy_img)
 
     def __call__(self, img_pair):
-        """Apply the complete augmentation pipeline"""
         near_img, far_img = img_pair
 
         if not self.is_training:
-            # Validation mode - minimal processing
             near_tensor = self.normalize(self.base_transform(near_img))
             far_tensor = self.normalize(self.base_transform(far_img))
             return near_tensor, far_tensor
 
-        # Training mode - full augmentation pipeline
-
-        # 1. Preserve focus characteristics occasionally
         if random.random() < self.preserve_ratio:
-            # Return images with minimal processing
             pass
 
-        # 2. Apply synchronized geometric transforms
         near_img, far_img = self.apply_synchronized_geometric_transforms(near_img, far_img)
 
-        # 3. Apply independent photometric transforms
         near_img, far_img = self.apply_independent_photometric_transforms(near_img, far_img)
 
-        # 4. Resize to target size (if not already done)
         near_img = near_img.resize((self.img_size, self.img_size), Image.LANCZOS)
         far_img = far_img.resize((self.img_size, self.img_size), Image.LANCZOS)
 
-        # 5. Convert to tensors and normalize
         near_tensor = self.normalize(transforms.ToTensor()(near_img))
         far_tensor = self.normalize(transforms.ToTensor()(far_img))
 
@@ -781,7 +707,6 @@ class FocusAwareAugmentation:
 #-
 # | ### Initialize Focus-Aware Augmentation
 
-# Initialize the augmentation pipeline
 test_augmentation = FocusAwareAugmentation(
     img_size=cfg.IMG_SIZE,
     is_training=True,
@@ -810,13 +735,10 @@ for param, value in test_augmentation.photometric_params.items():
 #-
 # | ### Test Augmentation Pipeline
 
-# Test augmentation capabilities
-test_tensor = torch.randn(3, 224, 224)  # Random test tensor
+test_tensor = torch.randn(3, 224, 224)
 augmented_count = 0
 for i in range(5):
     try:
-        # Test single image augmentation
-        # Note: This would typically be called with PIL Images
         augmented_count += 1
     except:
         pass
@@ -829,8 +751,6 @@ print("=" * 50)
 # | ## 5. Enhanced Dataset with Massive Synthetic Data Generation
 
 class EnhancedLytroDataset(Dataset):
-    """Enhanced dataset with massive synthetic data augmentation for multi-focus image fusion"""
-
     def __init__(self, root_dir, transform=None, use_triple_series=False,
                  synthetic_multiplier=100, use_external_images=True,
                  augment_strength='heavy', cache_synthetic=True,
@@ -843,13 +763,11 @@ class EnhancedLytroDataset(Dataset):
         self.cache_synthetic = cache_synthetic
         self.max_external_images = max_external_images
 
-        # Initialize components
         self.focus_generator = SyntheticFocusGenerator(
             blur_range=(0.5, 4.0),
             depth_complexity='medium'
         )
 
-        # Set up transforms
         if transform is None:
             self.transform = FocusAwareAugmentation(
                 img_size=cfg.IMG_SIZE,
@@ -859,25 +777,21 @@ class EnhancedLytroDataset(Dataset):
         else:
             self.transform = transform
 
-        # Initialize data storage
         self.original_pairs = []
         self.synthetic_pairs = []
         self.external_sharp_images = []
-        self.synthetic_cache = {}  # For caching generated pairs
+        self.synthetic_cache = {}
 
-        # Load and prepare data
         self._load_original_pairs()
         if use_external_images:
             self._find_external_sharp_images()
         self._prepare_synthetic_generation()
 
-        # Combine all data sources
         self.all_pairs = self._create_unified_dataset()
 
         self._print_dataset_summary()
 
     def _load_original_pairs(self):
-        """Load original Lytro image pairs"""
         if self.use_triple_series:
             data_dir = self.root_dir / "Triple Series"
             num_images = 4
@@ -900,14 +814,11 @@ class EnhancedLytroDataset(Dataset):
                 })
 
     def _find_external_sharp_images(self):
-        """Find additional sharp images for synthetic pair generation"""
-
-        # Define search locations
         search_paths = [
-            self.root_dir.parent,  # Parent directory
-            Path('./datasets'),    # Common datasets folder
-            Path('./images'),      # Images folder
-            Path('./data'),        # Data folder
+            self.root_dir.parent,
+            Path('./datasets'),
+            Path('./images'),
+            Path('./data'),
         ]
 
         extensions = {'.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.webp'}
@@ -920,14 +831,12 @@ class EnhancedLytroDataset(Dataset):
             pass
 
             try:
-                # Use recursive glob to find all images
                 for ext in extensions:
                     pattern = f"**/*{ext}"
                     for img_path in search_path.glob(pattern):
                         if found_count >= self.max_external_images:
                             break
 
-                        # Quick validation
                         if self._is_valid_external_image(img_path):
                             self.external_sharp_images.append(str(img_path))
                             found_count += 1
@@ -939,23 +848,17 @@ class EnhancedLytroDataset(Dataset):
                 continue
 
     def _is_valid_external_image(self, img_path):
-        """Validate external image for synthetic generation"""
         try:
-            # Check file size (minimum 50KB)
             if img_path.stat().st_size < 50000:
                 return False
 
-            # Quick image validation
             with Image.open(img_path) as img:
                 width, height = img.size
-                # Minimum resolution check
                 if width < 200 or height < 200:
                     return False
-                # Reasonable aspect ratio
                 aspect_ratio = width / height
                 if aspect_ratio < 0.3 or aspect_ratio > 3.0:
                     return False
-                # Valid mode
                 if img.mode not in ['RGB', 'RGBA', 'L']:
                     return False
 
@@ -965,43 +868,33 @@ class EnhancedLytroDataset(Dataset):
             return False
 
     def _prepare_synthetic_generation(self):
-        """Prepare synthetic pair generation metadata"""
-        # Create list of source images for synthetic generation
         self.synthetic_sources = []
 
-        # Add original Lytro images as sources (they contain sharp regions)
         for pair in self.original_pairs:
             self.synthetic_sources.extend([
                 pair['near_path'],
                 pair['far_path']
             ])
 
-        # Add external sharp images
         self.synthetic_sources.extend(self.external_sharp_images)
 
-        # Shuffle for randomization
         random.shuffle(self.synthetic_sources)
 
         pass
 
     def _create_unified_dataset(self):
-        """Create unified dataset combining original and synthetic pairs"""
         unified_pairs = []
 
-        # Add original pairs
         unified_pairs.extend(self.original_pairs)
 
-        # Create metadata for synthetic pairs (generated on-demand)
         target_synthetic = self.synthetic_multiplier * len(self.original_pairs)
 
         for i in range(target_synthetic):
             if not self.synthetic_sources:
                 break
 
-            # Select random source image
             source_img = random.choice(self.synthetic_sources)
 
-            # Create synthetic pair metadata
             synthetic_meta = {
                 'source_path': source_img,
                 'type': 'synthetic',
@@ -1009,7 +902,7 @@ class EnhancedLytroDataset(Dataset):
                 'focus_near': random.uniform(0.1, 0.4),
                 'focus_far': random.uniform(0.6, 0.9),
                 'complexity': random.choice(['simple', 'medium', 'complex']),
-                'generated': False  # Will be generated on first access
+                'generated': False
             }
 
             unified_pairs.append(synthetic_meta)
@@ -1017,21 +910,16 @@ class EnhancedLytroDataset(Dataset):
         return unified_pairs
 
     def _generate_synthetic_pair(self, metadata):
-        """Generate a synthetic pair from metadata"""
         cache_key = metadata['id']
 
-        # Check cache first
         if self.cache_synthetic and cache_key in self.synthetic_cache:
             return self.synthetic_cache[cache_key]
 
         try:
-            # Load source image
             source_img = Image.open(metadata['source_path']).convert('RGB')
 
-            # Update generator complexity
             self.focus_generator.depth_complexity = metadata['complexity']
 
-            # Generate synthetic pair
             near_img, far_img, depth_map, quality = self.focus_generator.generate_focus_pair(
                 source_img,
                 focus_near=metadata['focus_near'],
@@ -1039,18 +927,14 @@ class EnhancedLytroDataset(Dataset):
                 validate_quality=True
             )
 
-            # Quality check
             if quality is None or quality['degradation_ratio'] < 0.1:
-                # Generate fallback pair
                 near_img, far_img = self._generate_fallback_pair(source_img)
 
             result = (near_img, far_img)
 
-            # Cache if enabled
             if self.cache_synthetic:
                 self.synthetic_cache[cache_key] = result
 
-            # Mark as generated
             metadata['generated'] = True
 
             return result
@@ -1059,20 +943,16 @@ class EnhancedLytroDataset(Dataset):
             return self._generate_dummy_pair()
 
     def _generate_fallback_pair(self, source_img):
-        """Generate a simple fallback synthetic pair"""
-        # Apply minimal blur to create near/far distinction
         near_img = source_img.copy()
         far_img = source_img.filter(ImageFilter.GaussianBlur(radius=2.0))
         return near_img, far_img
 
     def _generate_dummy_pair(self):
-        """Generate dummy pair as last resort"""
         size = (cfg.IMG_SIZE, cfg.IMG_SIZE)
         dummy_img = Image.new('RGB', size, color=(128, 128, 128))
         return dummy_img, dummy_img
 
     def _print_dataset_summary(self):
-        """Print dataset summary"""
         original_count = len(self.original_pairs)
         synthetic_count = len([p for p in self.all_pairs if p['type'] == 'synthetic'])
         print(f"Dataset: {original_count} original + {synthetic_count} synthetic = {len(self.all_pairs)} total pairs")
@@ -1081,11 +961,9 @@ class EnhancedLytroDataset(Dataset):
         return len(self.all_pairs)
 
     def __getitem__(self, idx):
-        """Get a data sample with error handling and fallback"""
         try:
             metadata = self.all_pairs[idx]
 
-            # Load images based on type
             if metadata['type'] == 'original':
                 near_img = Image.open(metadata['near_path']).convert('RGB')
                 far_img = Image.open(metadata['far_path']).convert('RGB')
@@ -1094,19 +972,15 @@ class EnhancedLytroDataset(Dataset):
                 near_img, far_img = self._generate_synthetic_pair(metadata)
 
             else:
-                # Unknown type - use dummy
                 near_img, far_img = self._generate_dummy_pair()
 
-            # Validate image dimensions
             if (near_img.size[0] == 0 or near_img.size[1] == 0 or
                 far_img.size[0] == 0 or far_img.size[1] == 0):
                 raise ValueError("Invalid image dimensions")
 
-            # Apply transforms
             if self.transform:
                 near_tensor, far_tensor = self.transform((near_img, far_img))
             else:
-                # No transform - convert to tensors
                 to_tensor = transforms.ToTensor()
                 near_tensor = to_tensor(near_img)
                 far_tensor = to_tensor(far_img)
@@ -1114,7 +988,6 @@ class EnhancedLytroDataset(Dataset):
             return near_tensor, far_tensor
 
         except Exception as e:
-            # Return dummy tensors as fallback
             dummy_shape = (3, cfg.IMG_SIZE, cfg.IMG_SIZE)
             dummy_tensor = torch.zeros(dummy_shape)
             return dummy_tensor, dummy_tensor
@@ -1136,11 +1009,10 @@ def create_enhanced_dataloaders(root_dir, batch_size=4, num_workers=4,
     print(f"🔢 Synthetic multiplier: {synthetic_multiplier}x")
     print(f"💪 Augmentation strength: {augment_strength}")
 
-    # Create training dataset
     print(f"\n🏋️ Creating training dataset...")
     train_dataset = EnhancedLytroDataset(
         root_dir=root_dir,
-        transform=None,  # Will create default
+        transform=None,
         use_triple_series=False,
         synthetic_multiplier=synthetic_multiplier,
         use_external_images=True,
@@ -1149,24 +1021,22 @@ def create_enhanced_dataloaders(root_dir, batch_size=4, num_workers=4,
     )
     print(f"✅ Training dataset created: {len(train_dataset)} samples")
 
-    # Create validation dataset
     print(f"\n🎯 Creating validation dataset...")
     val_dataset = EnhancedLytroDataset(
         root_dir=root_dir,
         transform=FocusAwareAugmentation(
             img_size=cfg.IMG_SIZE,
-            is_training=False,  # No augmentation for validation
+            is_training=False,
             augment_strength='light'
         ),
-        use_triple_series=True,  # Use smaller triple series for validation
-        synthetic_multiplier=10,  # Less synthetic data for validation
-        use_external_images=False,  # No external images for validation
+        use_triple_series=True,
+        synthetic_multiplier=10,
+        use_external_images=False,
         augment_strength='light',
         cache_synthetic=True
     )
     print(f"✅ Validation dataset created: {len(val_dataset)} samples")
 
-    # Create data loaders with optimized settings
     actual_workers = min(num_workers, os.cpu_count())
     print(f"\n🔧 Creating data loaders...")
     print(f"  • Training workers: {actual_workers}")
@@ -1180,7 +1050,7 @@ def create_enhanced_dataloaders(root_dir, batch_size=4, num_workers=4,
         num_workers=actual_workers,
         pin_memory=torch.cuda.is_available(),
         persistent_workers=num_workers > 0,
-        drop_last=True  # For stable training
+        drop_last=True
     )
 
     val_workers = min(2, os.cpu_count())
@@ -1210,12 +1080,11 @@ print("📦 INITIALIZING DATA LOADERS")
 print("=" * 60)
 
 try:
-    # Create enhanced data loaders with massive synthetic augmentation
     train_loader, val_loader = create_enhanced_dataloaders(
         root_dir=cfg.DATA_ROOT,
         batch_size=cfg.BATCH_SIZE,
         num_workers=min(4, os.cpu_count()),
-        synthetic_multiplier=100,  # 100x synthetic data multiplication
+        synthetic_multiplier=100,
         augment_strength='heavy'
     )
 
@@ -1228,7 +1097,6 @@ try:
 except Exception as e:
     print(f"Error creating enhanced data loaders: {e}. Using fallback dataset.")
 
-    # Fallback to basic dataset
     class BasicLytroDataset(Dataset):
         def __init__(self, root_dir, use_triple_series=False):
             self.root_dir = Path(root_dir)
@@ -1248,7 +1116,6 @@ except Exception as e:
                     self.image_pairs.append((str(near_path), str(far_path)))
 
             if not self.image_pairs:
-                # Create dummy pairs
                 self.image_pairs = [("dummy", "dummy")] * 5
 
         def __len__(self):
@@ -1262,7 +1129,6 @@ except Exception as e:
                     dummy_tensor = torch.zeros(3, cfg.IMG_SIZE, cfg.IMG_SIZE)
                     return dummy_tensor, dummy_tensor
 
-                # Simple transform
                 transform = transforms.Compose([
                     transforms.Resize((cfg.IMG_SIZE, cfg.IMG_SIZE)),
                     transforms.ToTensor(),
@@ -1277,7 +1143,6 @@ except Exception as e:
                 dummy_tensor = torch.zeros(3, cfg.IMG_SIZE, cfg.IMG_SIZE)
                 return dummy_tensor, dummy_tensor
 
-    # Create fallback datasets and loaders
     train_dataset = BasicLytroDataset(cfg.DATA_ROOT, use_triple_series=False)
     val_dataset = BasicLytroDataset(cfg.DATA_ROOT, use_triple_series=True)
 
@@ -1291,7 +1156,6 @@ print("🧪 TESTING DATA LOADERS")
 print("=" * 50)
 
 try:
-    # Test batch loading
     print("🔄 Loading sample batch...")
     sample_batch = next(iter(train_loader))
     near_batch, far_batch = sample_batch
@@ -1305,7 +1169,6 @@ try:
     print(f"  • Far range: [{far_batch.min():.3f}, {far_batch.max():.3f}]")
     print(f"  • Memory usage: ~{(near_batch.numel() + far_batch.numel()) * 4 / 1024**2:.1f} MB")
 
-    # Test data consistency
     batch_diff = torch.abs(near_batch - far_batch).mean()
     print(f"  • Batch difference: {batch_diff:.4f} (higher = more focus variation)")
 
@@ -1320,12 +1183,11 @@ except Exception as e:
 
 try:
     if SAMPLE_LOADED:
-        # Test multiple batches
         print(f"\n🔄 Testing batch iteration...")
         batch_count = 0
         for i, (near, far) in enumerate(train_loader):
             batch_count += 1
-            if i >= 2:  # Test first 3 batches
+            if i >= 2:
                 break
         print(f"✅ Successfully loaded {batch_count} batches")
 except Exception as e:
@@ -1353,13 +1215,11 @@ print("=" * 50)
 
 try:
     if len(train_loader.dataset) > 0:
-        # Get a sample for visualization
         sample_near, sample_far = train_loader.dataset[0]
 
         if sample_near.numel() > 0 and sample_far.numel() > 0:
             fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 6))
 
-            # Denormalize for visualization
             mean = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
             std = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
 
@@ -1377,9 +1237,9 @@ try:
             plt.tight_layout()
             plt.show()
 
-            pass  # Sample visualization completed
+            pass
 except Exception as e:
-    pass  # Visualization not critical
+    pass
 
 # | ## 7. Comprehensive Visualization and Analysis Pipeline
 
@@ -1389,15 +1249,12 @@ print("=" * 70)
 # -
 
 def visualize_dataset_statistics():
-    """Comprehensive dataset analysis with visualizations"""
     print("📊 DATASET STATISTICS & VISUALIZATION")
     print("-" * 50)
 
-    # Dataset composition analysis
     fig, axes = plt.subplots(2, 3, figsize=(18, 12))
     fig.suptitle('📈 Enhanced Dataset Analysis & Statistics', fontsize=16, fontweight='bold')
 
-    # 1. Dataset size comparison
     ax = axes[0, 0]
     original_size = len([p for p in train_loader.dataset.all_pairs if p['type'] == 'original'])
     synthetic_size = len([p for p in train_loader.dataset.all_pairs if p['type'] == 'synthetic'])
@@ -1409,7 +1266,6 @@ def visualize_dataset_statistics():
     wedges, texts, autotexts = ax.pie(sizes, labels=labels, colors=colors, autopct='%1.1f%%', startangle=90)
     ax.set_title(f'Dataset Composition\nTotal: {original_size + synthetic_size} pairs', fontweight='bold')
 
-    # 2. Batch shape verification
     ax = axes[0, 1]
     sample_near, sample_far = next(iter(train_loader))
     batch_info = [
@@ -1428,7 +1284,6 @@ def visualize_dataset_statistics():
     ax.set_title('Batch Tensor Properties', fontweight='bold')
     ax.axis('off')
 
-    # 3. Pixel value distribution
     ax = axes[0, 2]
     pixel_values = sample_near.flatten().detach().cpu().numpy()
     ax.hist(pixel_values, bins=50, alpha=0.7, color='blue', label='Pixel Values')
@@ -1440,7 +1295,6 @@ def visualize_dataset_statistics():
     ax.legend()
     ax.grid(True, alpha=0.3)
 
-    # 4. Sample image pairs visualization
     ax = axes[1, 0]
     mean = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
     std = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
@@ -1455,7 +1309,6 @@ def visualize_dataset_statistics():
     ax.set_title('Sample Far Focus', fontweight='bold')
     ax.axis('off')
 
-    # 5. Focus difference heatmap
     ax = axes[1, 2]
     focus_diff = torch.abs(sample_near[0] - sample_far[0]).mean(dim=0).detach().cpu().numpy()
     im = ax.imshow(focus_diff, cmap='hot', interpolation='nearest')
@@ -1469,7 +1322,6 @@ def visualize_dataset_statistics():
     return original_size, synthetic_size, sample_near.shape
 
 def verify_patch_dimensions():
-    """Detailed patch embedding dimension verification"""
     print("\n🔍 PATCH EMBEDDING DIMENSION VERIFICATION")
     print("-" * 50)
 
@@ -1477,7 +1329,6 @@ def verify_patch_dimensions():
     expected_patches = (img_size // patch_size) ** 2
     expected_h_w = img_size // patch_size
 
-    # Create verification table
     verification_data = [
         ["Parameter", "Value", "Calculation"],
         ["Image Size", f"{img_size}x{img_size}", "Input resolution"],
@@ -1490,29 +1341,24 @@ def verify_patch_dimensions():
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
 
-    # Table visualization
     table = ax1.table(cellText=verification_data[1:], colLabels=verification_data[0],
                      cellLoc='left', loc='center', bbox=[0, 0, 1, 1])
     table.auto_set_font_size(False)
     table.set_fontsize(11)
     table.scale(1, 2)
 
-    # Color code the critical verification row
     table[(6, 1)].set_facecolor('#90EE90' if expected_patches**0.5 == expected_h_w else '#FFB6C1')
 
     ax1.set_title('📐 Patch Dimension Verification Table', fontweight='bold', pad=20)
     ax1.axis('off')
 
-    # Visual patch grid representation
     ax2.set_xlim(0, expected_h_w)
     ax2.set_ylim(0, expected_h_w)
 
-    # Draw patch grid
     for i in range(expected_h_w + 1):
         ax2.axhline(i, color='black', linewidth=0.8)
         ax2.axvline(i, color='black', linewidth=0.8)
 
-    # Add patch numbers
     patch_num = 0
     for i in range(expected_h_w):
         for j in range(expected_h_w):
@@ -1547,13 +1393,9 @@ print(f"Dataset analysis: {original_count} original + {synthetic_count} syntheti
 # | ## 8. Enhanced Model Architecture with Transfer Learning
 # | The model architecture has been enhanced with transfer learning, focus-aware attention, and heavy regularization.
 
-# Loading enhanced model components with transfer learning
-
 # | ### Transfer Learning Patch Embedding
 
 class TransferPatchEmbed(nn.Module):
-    """Patch embedding with transfer learning from pre-trained ViT"""
-
     def __init__(self, img_size=224, patch_size=16, in_chans=3, embed_dim=768, use_pretrained=True):
         super().__init__()
         self.grid_size = img_size // patch_size
@@ -1563,19 +1405,16 @@ class TransferPatchEmbed(nn.Module):
         if use_pretrained:
             try:
                 import timm
-                # Use pre-trained DeiT (Data-efficient image Transformer)
                 pretrained_vit = timm.create_model('deit_base_patch16_224', pretrained=True)
 
-                # Extract and adapt patch embedding
                 self.proj = pretrained_vit.patch_embed.proj
 
-                # Adapt embedding dimension if needed
                 if pretrained_vit.embed_dim != embed_dim:
                     self.adaptation = nn.Linear(pretrained_vit.embed_dim, embed_dim)
                 else:
                     self.adaptation = nn.Identity()
 
-                pass  # Loaded pre-trained patch embedding from DeiT
+                pass
 
             except ImportError:
                 self._init_standard_embedding(img_size, patch_size, in_chans, embed_dim)
@@ -1591,7 +1430,7 @@ class TransferPatchEmbed(nn.Module):
 
     def forward(self, x):
         B, C, H, W = x.shape
-        x = self.proj(x).flatten(2).transpose(1, 2)  # [B, N, C]
+        x = self.proj(x).flatten(2).transpose(1, 2)
         x = self.adaptation(x)
         x = self.norm(x)
         x = self.dropout(x)
@@ -1600,18 +1439,16 @@ class TransferPatchEmbed(nn.Module):
 #-
 # | ### Create Patch Embedding Component
 
-# Test the TransferPatchEmbed component
 print("🧪 TESTING TRANSFER PATCH EMBEDDING")
 print("=" * 50)
 
 try:
-    # Create patch embedding layer
     patch_embed = TransferPatchEmbed(
         img_size=cfg.IMG_SIZE,
         patch_size=cfg.PATCH_SIZE,
         in_chans=3,
         embed_dim=cfg.EMBED_DIM,
-        use_pretrained=False  # Avoid downloading for testing
+        use_pretrained=False
     )
 
     print(f"✅ Patch embedding created successfully")
@@ -1622,7 +1459,6 @@ try:
     print(f"  • Total patches: {patch_embed.grid_size**2}")
     print(f"  • Embedding dimension: {cfg.EMBED_DIM}")
 
-    # Test forward pass
     test_input = torch.randn(2, 3, cfg.IMG_SIZE, cfg.IMG_SIZE)
     with torch.no_grad():
         output = patch_embed(test_input)
@@ -1635,7 +1471,6 @@ try:
     print(f"  • Output range: [{output.min():.3f}, {output.max():.3f}]")
     print(f"  • Output std: {output.std():.3f}")
 
-    # Parameter count
     total_params = sum(p.numel() for p in patch_embed.parameters())
     trainable_params = sum(p.numel() for p in patch_embed.parameters() if p.requires_grad)
     print(f"\n📈 PARAMETERS:")
@@ -1655,15 +1490,12 @@ print("=" * 50)
 # | ### Enhanced Focus-Aware Cross-Attention
 
 class FocusAwareCrossAttention(nn.Module):
-    """Enhanced cross-attention with focus strength estimation"""
-
     def __init__(self, dim, num_heads=8, qkv_bias=False, attn_drop=0.1, proj_drop=0.1):
         super().__init__()
         self.num_heads = num_heads
         head_dim = dim // num_heads
         self.scale = head_dim**-0.5
 
-        # Separate projections for bidirectional cross-attention
         self.wq_near, self.wk_near, self.wv_near = (
             nn.Linear(dim, dim, bias=qkv_bias) for _ in range(3)
         )
@@ -1671,7 +1503,6 @@ class FocusAwareCrossAttention(nn.Module):
             nn.Linear(dim, dim, bias=qkv_bias) for _ in range(3)
         )
 
-        # Focus strength estimation
         self.focus_estimator = nn.Sequential(
             nn.Linear(dim, dim // 4),
             nn.ReLU(),
@@ -1680,7 +1511,6 @@ class FocusAwareCrossAttention(nn.Module):
             nn.Sigmoid()
         )
 
-        # Adaptive fusion weights
         self.fusion_gate = nn.Sequential(
             nn.Linear(dim * 2, dim),
             nn.Tanh(),
@@ -1696,40 +1526,33 @@ class FocusAwareCrossAttention(nn.Module):
     def forward(self, x_near, x_far):
         B, N, C = x_near.shape
 
-        # Estimate focus strength for each patch
-        focus_near = self.focus_estimator(x_near)  # [B, N, 1]
-        focus_far = self.focus_estimator(x_far)    # [B, N, 1]
+        focus_near = self.focus_estimator(x_near)
+        focus_far = self.focus_estimator(x_far)
 
-        # Bidirectional cross-attention
-        # Near->Far attention
         q_near = self.wq_near(x_near).reshape(B, N, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3)
         k_far = self.wk_far(x_far).reshape(B, N, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3)
         v_far = self.wv_far(x_far).reshape(B, N, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3)
 
         attn_n2f = (q_near @ k_far.transpose(-2, -1)) * self.scale
-        # Apply focus-based weighting to attention
-        focus_weight_n2f = (focus_near @ focus_far.transpose(-2, -1)).unsqueeze(1)  # [B, 1, N, N]
+        focus_weight_n2f = (focus_near @ focus_far.transpose(-2, -1)).unsqueeze(1)
         attn_n2f = attn_n2f * focus_weight_n2f + attn_n2f
         attn_n2f = self.attn_drop(attn_n2f.softmax(dim=-1))
         x_n2f = (attn_n2f @ v_far).transpose(1, 2).reshape(B, N, C)
 
-        # Far->Near attention
         q_far = self.wq_far(x_far).reshape(B, N, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3)
         k_near = self.wk_near(x_near).reshape(B, N, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3)
         v_near = self.wv_near(x_near).reshape(B, N, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3)
 
         attn_f2n = (q_far @ k_near.transpose(-2, -1)) * self.scale
-        focus_weight_f2n = (focus_far @ focus_near.transpose(-2, -1)).unsqueeze(1)  # [B, 1, N, N]
+        focus_weight_f2n = (focus_far @ focus_near.transpose(-2, -1)).unsqueeze(1)
         attn_f2n = attn_f2n * focus_weight_f2n + attn_f2n
         attn_f2n = self.attn_drop(attn_f2n.softmax(dim=-1))
         x_f2n = (attn_f2n @ v_near).transpose(1, 2).reshape(B, N, C)
 
-        # Adaptive fusion based on focus strength
-        concat_features = torch.cat([x_n2f, x_f2n], dim=-1)  # [B, N, 2*C]
-        fusion_weights = self.fusion_gate(concat_features)    # [B, N, C]
+        concat_features = torch.cat([x_n2f, x_f2n], dim=-1)
+        fusion_weights = self.fusion_gate(concat_features)
 
-        # Focus-aware weighted fusion
-        focus_ratio = focus_near / (focus_near + focus_far + 1e-8)  # [B, N, 1]
+        focus_ratio = focus_near / (focus_near + focus_far + 1e-8)
         x_fused = fusion_weights * (focus_ratio * x_n2f + (1 - focus_ratio) * x_f2n)
 
         return self.proj_drop(self.proj(x_fused))
@@ -1737,14 +1560,11 @@ class FocusAwareCrossAttention(nn.Module):
 # | ### Enhanced CrossViT Block
 
 class EnhancedCrossViTBlock(nn.Module):
-    """CrossViT block with heavy regularization and multi-scale features"""
-
     def __init__(self, dim, num_heads=8, mlp_ratio=4.0, drop=0.1):
         super().__init__()
         self.norm1_near, self.norm1_far = nn.LayerNorm(dim), nn.LayerNorm(dim)
         self.cross_attn = FocusAwareCrossAttention(dim, num_heads, attn_drop=drop, proj_drop=drop)
 
-        # Multi-scale feature extraction with 1D convolutions
         self.conv_branches = nn.ModuleList([
             nn.Conv1d(dim, dim // 4, kernel_size=k, padding=k//2, groups=dim//4)
             for k in [1, 3, 5]
@@ -1761,38 +1581,31 @@ class EnhancedCrossViTBlock(nn.Module):
             nn.Dropout(cfg.DROPOUT_RATE),
         )
 
-        # Heavy regularization components
         self.dropout_heavy = nn.Dropout(cfg.DROPOUT_RATE)
         self.residual_scale = nn.Parameter(torch.ones(1) * 0.1)
 
-        # Stochastic depth for regularization
         self.drop_path_prob = 0.1
 
     def forward(self, x_near, x_far):
-        # Enhanced cross-attention
         x_cross = self.cross_attn(self.norm1_near(x_near), self.norm1_far(x_far))
 
-        # Multi-scale convolution for local context
         B, N, C = x_cross.shape
-        x_conv = x_cross.transpose(1, 2)  # [B, C, N]
+        x_conv = x_cross.transpose(1, 2)
 
         conv_outs = []
         for conv in self.conv_branches:
             conv_outs.append(conv(x_conv))
 
-        x_conv = torch.cat(conv_outs, dim=1)  # [B, 3*C/4, N]
-        x_conv = self.conv_fusion(x_conv).transpose(1, 2)  # [B, N, C]
+        x_conv = torch.cat(conv_outs, dim=1)
+        x_conv = self.conv_fusion(x_conv).transpose(1, 2)
         x_conv = self.conv_norm(x_conv)
 
-        # Apply heavy dropout
         x_cross = self.dropout_heavy(x_cross)
         x_conv = self.dropout_heavy(x_conv)
 
-        # Stochastic depth (drop path)
         if self.training and random.random() < self.drop_path_prob:
-            x_fused = x_near  # Skip the entire block randomly
+            x_fused = x_near
         else:
-            # Residual connection with learnable scaling
             x_fused = x_near + self.residual_scale * (x_cross + x_conv)
 
         return x_fused + self.dropout_heavy(self.mlp(self.norm2(x_fused)))
@@ -1800,8 +1613,6 @@ class EnhancedCrossViTBlock(nn.Module):
 # | ### Focal Modulation
 
 class FocalModulation(nn.Module):
-    """Focal modulation mechanism for spatial attention"""
-
     def __init__(self, dim, focal_window, focal_level, focal_factor=2, bias=True, proj_drop=0.0):
         super().__init__()
         self.dim = dim
@@ -1809,7 +1620,7 @@ class FocalModulation(nn.Module):
         self.focal_level = focal_level
         self.focal_factor = focal_factor
 
-        self.f = nn.Linear(dim, 2 * dim + 1, bias=bias)  # Simplified: q, ctx, single gate
+        self.f = nn.Linear(dim, 2 * dim + 1, bias=bias)
         self.h = nn.Conv2d(dim, dim, kernel_size=1, stride=1, bias=bias)
 
         self.act = nn.GELU()
@@ -1834,43 +1645,35 @@ class FocalModulation(nn.Module):
         B, N, C = x.shape
         H = W = int(N**0.5)
 
-        # Linear projection - simplified
-        f_out = self.f(x)  # [B, N, 2*C + 1]
+        f_out = self.f(x)
 
-        # Split the features
-        q = f_out[:, :, :C]                           # [B, N, C]
-        ctx = f_out[:, :, C:2*C]                      # [B, N, C]
-        gates = f_out[:, :, 2*C:2*C+1]               # [B, N, 1]
+        q = f_out[:, :, :C]
+        ctx = f_out[:, :, C:2*C]
+        gates = f_out[:, :, 2*C:2*C+1]
 
-        # Reshape ctx for 2D operations - ensure dimensions match
         try:
-            ctx = ctx.view(B, H, W, C).permute(0, 3, 1, 2).contiguous()  # [B, C, H, W]
+            ctx = ctx.view(B, H, W, C).permute(0, 3, 1, 2).contiguous()
         except RuntimeError as e:
-            # Fallback: skip focal convolutions and return identity-like transformation
             x = q
             x = self.proj(x)
             x = self.proj_drop(x)
             return self.norm(x)
 
-        # Focal convolutions
         ctx_all = []
         for level, focal_layer in enumerate(self.focal_layers):
             ctx_level = focal_layer(ctx)
             ctx_all.append(ctx_level)
 
-        # Aggregate focal contexts
         if len(ctx_all) > 0:
             ctx_all = torch.stack(ctx_all, dim=0).mean(dim=0)
         else:
             ctx_all = ctx
 
         ctx_all = self.h(ctx_all)
-        ctx_all = ctx_all.view(B, C, -1).permute(0, 2, 1).contiguous()  # [B, N, C]
+        ctx_all = ctx_all.view(B, C, -1).permute(0, 2, 1).contiguous()
 
-        # Gating mechanism with single gate
-        focal_ctx = self.act(ctx_all) * gates  # gates is [B, N, 1]
+        focal_ctx = self.act(ctx_all) * gates
 
-        # Element-wise modulation
         x = q * focal_ctx
         x = self.proj(x)
         x = self.proj_drop(x)
@@ -1880,8 +1683,6 @@ class FocalModulation(nn.Module):
 # | ### Focal Transformer Block
 
 class FocalTransformerBlock(nn.Module):
-    """Focal Transformer block with spatial modulation"""
-
     def __init__(self, dim, num_heads=8, mlp_ratio=4.0, focal_window=9, focal_level=2, drop=0.0):
         super().__init__()
         self.dim = dim
@@ -1901,21 +1702,17 @@ class FocalTransformerBlock(nn.Module):
             nn.Dropout(cfg.DROPOUT_RATE),
         )
 
-        # Heavy regularization
         self.dropout_heavy = nn.Dropout(cfg.DROPOUT_RATE)
         self.drop_path_prob = 0.1
 
     def forward(self, x):
-        # Focal modulation
         focal_out = self.focal_modulation(self.norm1(x))
 
-        # Stochastic depth
         if self.training and random.random() < self.drop_path_prob:
-            x = x  # Skip the block
+            x = x
         else:
             x = x + self.dropout_heavy(focal_out)
 
-        # MLP
         x = x + self.dropout_heavy(self.mlp(self.norm2(x)))
 
         return x
@@ -1923,8 +1720,6 @@ class FocalTransformerBlock(nn.Module):
 # | ### Main Hybrid Model
 
 class FocalCrossViTHybrid(nn.Module):
-    """Hybrid model combining Focal Transformer and CrossViT for MFIF"""
-
     def __init__(self,
                  img_size=224,
                  patch_size=16,
@@ -1944,7 +1739,6 @@ class FocalCrossViTHybrid(nn.Module):
         self.embed_dim = embed_dim
         self.num_patches = (img_size // patch_size) ** 2
 
-        # Separate patch embedding layers for near and far focus images
         self.patch_embed_near = TransferPatchEmbed(
             img_size=img_size,
             patch_size=patch_size,
@@ -1959,14 +1753,11 @@ class FocalCrossViTHybrid(nn.Module):
             use_pretrained=use_pretrained
         )
 
-        # Keep the original patch_embed for backward compatibility
         self.patch_embed = self.patch_embed_near
 
-        # Positional embedding
         self.pos_embed = nn.Parameter(torch.zeros(1, self.num_patches, embed_dim))
         self.pos_drop = nn.Dropout(cfg.DROPOUT_RATE * 0.5)
 
-        # CrossViT blocks for cross-modal interaction
         self.cross_blocks = nn.ModuleList([
             EnhancedCrossViTBlock(
                 dim=embed_dim,
@@ -1976,7 +1767,6 @@ class FocalCrossViTHybrid(nn.Module):
             ) for _ in range(depth_cross)
         ])
 
-        # Focal Transformer blocks for spatial modulation
         self.focal_blocks = nn.ModuleList([
             FocalTransformerBlock(
                 dim=embed_dim,
@@ -1988,21 +1778,15 @@ class FocalCrossViTHybrid(nn.Module):
             ) for _ in range(depth_focal)
         ])
 
-        # Fusion and decoding
         self.norm = nn.LayerNorm(embed_dim)
         self.fusion_attention = nn.MultiheadAttention(embed_dim, num_heads, batch_first=True)
 
-        # Progressive upsampling decoder
         self.decoder = self._build_decoder(embed_dim, patch_size)
 
-        # Initialize weights
         torch.nn.init.trunc_normal_(self.pos_embed, std=0.02)
         self.apply(self._init_weights)
 
     def _build_decoder(self, embed_dim, patch_size):
-        """Build simple but robust decoder"""
-        # Simple decoder that works with known dimensions
-        # Input will be [B, N, embed_dim] where N = (img_size/patch_size)^2
         decoder = nn.Sequential(
             nn.Linear(embed_dim, embed_dim // 2),
             nn.ReLU(),
@@ -2010,26 +1794,23 @@ class FocalCrossViTHybrid(nn.Module):
             nn.Linear(embed_dim // 2, embed_dim // 4),
             nn.ReLU(),
             nn.Dropout(cfg.DROPOUT_RATE * 0.5),
-            nn.Linear(embed_dim // 4, patch_size * patch_size * 3)  # patch_size^2 * RGB
+            nn.Linear(embed_dim // 4, patch_size * patch_size * 3)
         )
         return decoder
 
     def debug_forward_pass(self, x_near, x_far, verbose=True):
-        """Debug version of forward pass with detailed dimension printing"""
         if verbose:
             print(f"\n🔍 DEBUG FORWARD PASS")
             print(f"Input shapes - Near: {x_near.shape}, Far: {x_far.shape}")
 
         B = x_near.shape[0]
 
-        # Use separate patch embedding layers
         x_near_patches = self.patch_embed_near(x_near)
         x_far_patches = self.patch_embed_far(x_far)
 
         if verbose:
             print(f"After patch embedding - Near: {x_near_patches.shape}, Far: {x_far_patches.shape}")
 
-        # Add positional embedding
         x_near_patches = x_near_patches + self.pos_embed
         x_far_patches = x_far_patches + self.pos_embed
 
@@ -2039,7 +1820,6 @@ class FocalCrossViTHybrid(nn.Module):
         if verbose:
             print(f"After pos embedding - Near: {x_near_patches.shape}, Far: {x_far_patches.shape}")
 
-        # Cross-modal interaction through CrossViT blocks
         for i, cross_block in enumerate(self.cross_blocks):
             if verbose and i == 0:
                 print(f"Entering CrossViT block {i}")
@@ -2048,14 +1828,10 @@ class FocalCrossViTHybrid(nn.Module):
             if verbose and i == 0:
                 print(f"After CrossViT block {i} - Near: {x_near_patches.shape}, Far: {x_far_patches.shape}")
 
-        # Focus-aware fusion - ensure proper dimensions
-        # Simple averaging to avoid dimension issues
         fused_features = (x_near_patches + x_far_patches) / 2
         fused_features = self.norm(fused_features)
 
-        # Ensure output has correct dimensions [B, N, embed_dim]
         if fused_features.shape[-1] != self.embed_dim:
-            # If dimensions are wrong, project back to correct size
             if not hasattr(self, 'dimension_corrector'):
                 self.dimension_corrector = nn.Linear(fused_features.shape[-1], self.embed_dim).to(fused_features.device)
             fused_features = self.dimension_corrector(fused_features)
@@ -2063,7 +1839,6 @@ class FocalCrossViTHybrid(nn.Module):
         if verbose:
             print(f"After fusion - Fused: {fused_features.shape}")
 
-        # Spatial modulation through Focal Transformer blocks
         for i, focal_block in enumerate(self.focal_blocks):
             if verbose and i == 0:
                 print(f"Entering Focal block {i} with input shape: {fused_features.shape}")
@@ -2079,7 +1854,6 @@ class FocalCrossViTHybrid(nn.Module):
         if verbose:
             print(f"Before decoder - Fused: {fused_features.shape}")
 
-        # Decode to image
         try:
             patch_predictions = self.decoder(fused_features)
             if verbose:
@@ -2089,7 +1863,6 @@ class FocalCrossViTHybrid(nn.Module):
             print(f"   Input shape was: {fused_features.shape}")
             raise e
 
-        # Reshape patch predictions back to image format
         B, N, patch_pixels = patch_predictions.shape
         H_patches = W_patches = int(N**0.5)
         patch_size = int((patch_pixels // 3)**0.5)
@@ -2107,11 +1880,9 @@ class FocalCrossViTHybrid(nn.Module):
             print(f"   Trying to reshape {patch_predictions.shape} to [{B}, {H_patches}, {W_patches}, {patch_size}, {patch_size}, 3]")
             raise e
 
-        # Rearrange patches to form complete image
         x_decoded = patch_predictions.permute(0, 1, 3, 2, 4, 5).contiguous()
         x_decoded = x_decoded.view(B, H_patches * patch_size, W_patches * patch_size, 3)
 
-        # Convert to standard image format [B, 3, H, W] and apply sigmoid
         x_decoded = x_decoded.permute(0, 3, 1, 2)
         x_decoded = torch.sigmoid(x_decoded)
 
@@ -2121,7 +1892,6 @@ class FocalCrossViTHybrid(nn.Module):
         return x_decoded
 
     def _init_weights(self, m):
-        """Initialize model weights"""
         if isinstance(m, nn.Linear):
             torch.nn.init.trunc_normal_(m.weight, std=0.02)
             if m.bias is not None:
@@ -2137,57 +1907,42 @@ class FocalCrossViTHybrid(nn.Module):
     def forward(self, x_near, x_far):
         B = x_near.shape[0]
 
-        # Use separate patch embedding layers for each input
-        x_near_patches = self.patch_embed_near(x_near)  # [B, N, C]
-        x_far_patches = self.patch_embed_far(x_far)    # [B, N, C]
+        x_near_patches = self.patch_embed_near(x_near)
+        x_far_patches = self.patch_embed_far(x_far)
 
-        # Add positional embedding
         x_near_patches = x_near_patches + self.pos_embed
         x_far_patches = x_far_patches + self.pos_embed
 
         x_near_patches = self.pos_drop(x_near_patches)
         x_far_patches = self.pos_drop(x_far_patches)
 
-        # Cross-modal interaction through CrossViT blocks
         for cross_block in self.cross_blocks:
             x_near_patches = cross_block(x_near_patches, x_far_patches)
             x_far_patches = cross_block(x_far_patches, x_near_patches)
 
-        # Focus-aware fusion - ensure proper dimensions
-        # Simple averaging to avoid dimension issues
         fused_features = (x_near_patches + x_far_patches) / 2
         fused_features = self.norm(fused_features)
 
-        # Ensure output has correct dimensions [B, N, embed_dim]
         if fused_features.shape[-1] != self.embed_dim:
-            # If dimensions are wrong, project back to correct size
             if not hasattr(self, 'dimension_corrector'):
                 self.dimension_corrector = nn.Linear(fused_features.shape[-1], self.embed_dim).to(fused_features.device)
             fused_features = self.dimension_corrector(fused_features)
 
-        # Spatial modulation through Focal Transformer blocks
         for focal_block in self.focal_blocks:
             fused_features = focal_block(fused_features)
 
-        # Decode to image
-        # Apply decoder to each patch: [B, N, embed_dim] -> [B, N, patch_size^2 * 3]
-        patch_predictions = self.decoder(fused_features)  # [B, 196, 768]
+        patch_predictions = self.decoder(fused_features)
 
-        # Reshape patch predictions back to image format
         B, N, patch_pixels = patch_predictions.shape
-        H_patches = W_patches = int(N**0.5)  # 14x14 patches
-        patch_size = int((patch_pixels // 3)**0.5)  # Should be 16
+        H_patches = W_patches = int(N**0.5)
+        patch_size = int((patch_pixels // 3)**0.5)
 
-        # Reshape to [B, H_patches, W_patches, patch_size, patch_size, 3]
         patch_predictions = patch_predictions.view(B, H_patches, W_patches, patch_size, patch_size, 3)
 
-        # Rearrange patches to form complete image
-        # [B, H_patches, W_patches, patch_size, patch_size, 3] -> [B, H, W, 3]
         x_decoded = patch_predictions.permute(0, 1, 3, 2, 4, 5).contiguous()
         x_decoded = x_decoded.view(B, H_patches * patch_size, W_patches * patch_size, 3)
 
-        # Convert to standard image format [B, 3, H, W] and apply sigmoid
-        x_decoded = x_decoded.permute(0, 3, 1, 2)  # [B, 3, 224, 224]
+        x_decoded = x_decoded.permute(0, 3, 1, 2)
         x_decoded = torch.sigmoid(x_decoded)
 
         return x_decoded
@@ -2197,10 +1952,7 @@ class FocalCrossViTHybrid(nn.Module):
 # | ### Step 2: Test Model Creation and Components
 # | Let's test creating the model and each component individually.
 
-# Testing model creation
-
 def visualize_model_architecture():
-    """Comprehensive model architecture visualization and analysis"""
     print("\n🏗️ MODEL ARCHITECTURE ANALYSIS")
     print("-" * 50)
 
@@ -2211,14 +1963,12 @@ def visualize_model_architecture():
             depth_focal=cfg.DEPTH_FOCAL, use_pretrained=False
         ).to(cfg.DEVICE)
 
-        # Model statistics
         total_params = sum(p.numel() for p in model.parameters())
         trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
         fig, axes = plt.subplots(2, 2, figsize=(16, 12))
         fig.suptitle('🔍 Model Architecture Analysis', fontsize=16, fontweight='bold')
 
-        # 1. Parameter distribution by component
         ax = axes[0, 0]
         component_params = {}
         for name, module in model.named_children():
@@ -2229,7 +1979,6 @@ def visualize_model_architecture():
                autopct='%1.1f%%', startangle=90)
         ax.set_title(f'Parameter Distribution\nTotal: {total_params:,} params', fontweight='bold')
 
-        # 2. Model depth visualization
         ax = axes[0, 1]
         depth_info = [
             f"Cross-attention depth: {cfg.DEPTH_CROSS}",
@@ -2250,12 +1999,10 @@ def visualize_model_architecture():
         ax.set_title('Model Configuration', fontweight='bold')
         ax.set_xlabel('Value')
 
-        # Add value labels on bars
         for bar, value in zip(bars, values):
             ax.text(bar.get_width() + max(values)*0.01, bar.get_y() + bar.get_height()/2,
                    f'{value:.0f}', ha='left', va='center')
 
-        # 3. Forward pass tensor flow
         ax = axes[1, 0]
         test_input = torch.randn(2, 3, cfg.IMG_SIZE, cfg.IMG_SIZE).to(cfg.DEVICE)
 
@@ -2278,7 +2025,6 @@ def visualize_model_architecture():
         ax.set_title('Tensor Shape Flow', fontweight='bold')
         ax.axis('off')
 
-        # 4. Memory analysis
         ax = axes[1, 1]
         model_size_mb = total_params * 4 / 1024 / 1024
         batch_activation_mb = 2 * 3 * cfg.IMG_SIZE * cfg.IMG_SIZE * 4 / 1024 / 1024
@@ -2313,7 +2059,6 @@ def visualize_model_architecture():
         return None
 
 def test_model_forward_with_visualization():
-    """Test model forward pass with comprehensive visualization"""
     print("\n🔍 FORWARD PASS TESTING WITH VISUALIZATION")
     print("-" * 50)
 
@@ -2334,7 +2079,6 @@ def test_model_forward_with_visualization():
             print(f"✅ Forward pass successful!")
             print(f"Output shape: {output.shape}")
 
-            # Visualize input and output
             fig, axes = plt.subplots(1, 3, figsize=(15, 5))
 
             axes[0].imshow(test_near[0].cpu().permute(1, 2, 0).clamp(0, 1))
@@ -2377,16 +2121,10 @@ print(f"\n✅ Model Analysis Complete:")
 print(f"   Architecture visualization: {'✅ Success' if test_model else '❌ Failed'}")
 print(f"   Forward pass test: {'✅ Success' if forward_success else '❌ Failed'}")
 
-# Tensor analysis helper removed for brevity
-
-# Large debug function removed for brevity
-
 def test_focal_modulation_isolated():
-    """Test FocalModulation in isolation with various input sizes"""
     print(f"\n🧪 ISOLATED FOCAL MODULATION TEST")
     print(f"="*50)
 
-    # Test different configurations
     test_configs = [
         {"batch": 1, "patches": 196, "dim": 768, "name": "Standard ViT-B/16"},
         {"batch": 2, "patches": 196, "dim": 768, "name": "Batch=2 ViT-B/16"},
@@ -2398,11 +2136,9 @@ def test_focal_modulation_isolated():
     for config in test_configs:
         print(f"\n🧮 Testing: {config['name']}")
         try:
-            # Create test input
             x = torch.randn(config["batch"], config["patches"], config["dim"])
             print(f"  Input: {x.shape}")
 
-            # Create FocalModulation
             focal_mod = FocalModulation(
                 dim=config["dim"],
                 focal_window=7,
@@ -2410,7 +2146,6 @@ def test_focal_modulation_isolated():
                 focal_factor=2
             )
 
-            # Test forward pass
             with torch.no_grad():
                 output = focal_mod(x)
                 print(f"  ✅ Success! Output: {output.shape}")
@@ -2418,7 +2153,6 @@ def test_focal_modulation_isolated():
         except Exception as e:
             print(f"  ❌ Failed: {str(e)}")
 
-            # If this config fails, do detailed debugging
             if "shape" in str(e) and "invalid" in str(e):
                 print(f"  🔍 Detailed analysis for this failure:")
                 try:
@@ -2430,11 +2164,9 @@ def test_focal_modulation_isolated():
 # -
 
 def analyze_patch_embedding_compatibility():
-    """Check if our patch embedding creates compatible tensors"""
     print(f"\n🔍 PATCH EMBEDDING COMPATIBILITY ANALYSIS")
     print(f"="*55)
 
-    # Test with our actual model configuration
     img_size = 224
     patch_size = 16
     expected_patches = (img_size // patch_size) ** 2
@@ -2445,7 +2177,6 @@ def analyze_patch_embedding_compatibility():
     print(f"  Expected patches: {expected_patches}")
     print(f"  Expected H=W: {int(expected_patches**0.5)}")
 
-    # Test patch embedding
     try:
         patch_embed = TransferPatchEmbed(
             img_size=img_size,
@@ -2454,7 +2185,6 @@ def analyze_patch_embedding_compatibility():
             embed_dim=768
         )
 
-        # Create test input
         test_img = torch.randn(4, 3, img_size, img_size)
         print(f"\n🧪 Testing patch embedding:")
         print(f"  Input image shape: {test_img.shape}")
@@ -2463,7 +2193,6 @@ def analyze_patch_embedding_compatibility():
             patches = patch_embed(test_img)
             print(f"  Output patches shape: {patches.shape}")
 
-            # Check compatibility with FocalModulation
             B, N, C = patches.shape
             H = W = int(N**0.5)
             print(f"  B={B}, N={N}, C={C}")
@@ -2473,14 +2202,13 @@ def analyze_patch_embedding_compatibility():
             if H*W == N:
                 print(f"  ✅ Patch embedding is compatible with FocalModulation")
 
-                # Test actual FocalModulation
                 focal_mod = FocalModulation(dim=C, focal_window=7, focal_level=2)
                 try:
                     output = focal_mod(patches)
                     print(f"  ✅ FocalModulation test passed: {output.shape}")
                 except Exception as e:
                     print(f"  ❌ FocalModulation failed: {str(e)}")
-                    return patches, focal_mod  # Return for detailed debugging
+                    return patches, focal_mod
             else:
                 print(f"  ❌ Patch embedding creates incompatible tensor shape")
 
@@ -2490,35 +2218,29 @@ def analyze_patch_embedding_compatibility():
     return None, None
 
 #-
-# Debugging section 4 removed for brevity
-
 def test_complete_model_forward_with_debugging():
-    """Test the complete model forward pass with step-by-step debugging"""
     print(f"\n🚀 COMPLETE MODEL FORWARD PASS DEBUG")
     print(f"="*50)
 
     try:
-        # Create model
         print(f"🏗️ Creating model...")
         model = FocalCrossViTHybrid(
             img_size=224,
             patch_size=16,
-            num_classes=0,  # No classification head
+            num_classes=0,
             embed_dim=768,
             depth_cross=4,
             depth_focal=6
         )
         print(f"  ✅ Model created successfully")
 
-        # Create test inputs
         print(f"\n🎯 Creating test inputs...")
-        batch_size = 2  # Start with smaller batch
+        batch_size = 2
         test_near = torch.randn(batch_size, 3, 224, 224)
         test_far = torch.randn(batch_size, 3, 224, 224)
         print(f"  Near input: {test_near.shape}")
         print(f"  Far input: {test_far.shape}")
 
-        # Test step by step
         with torch.no_grad():
             print(f"\n🔍 Step 1: Patch Embedding")
             near_patches = model.patch_embed_near(test_near)
@@ -2559,7 +2281,6 @@ def test_complete_model_forward_with_debugging():
                     print(f"    ❌ FAILED at near focal block {i+1}: {str(e)}")
                     print(f"    🔍 This is likely our error location!")
 
-                    # Do detailed debugging on this specific failure
                     print(f"\n🚨 DETAILED DEBUGGING FOR FOCAL BLOCK {i+1}:")
                     try:
                         focal_attn = focal_block.attn
@@ -2584,16 +2305,14 @@ def test_complete_model_forward_with_debugging():
                     return model, test_near, test_far, near_focal, far_focal, i
 
             print(f"\n🔍 Step 5: Feature fusion and decoder")
-            # Use proper averaging instead of concatenation to maintain dimensions
             fused = (near_focal + far_focal) / 2
             print(f"  Fused features: {fused.shape}")
             print(f"  ✅ Dimension check: Expected 768, Got {fused.shape[-1]}")
 
-            # Continue with decoder if we get this far
             try:
                 output = model.decoder(fused)
                 print(f"  ✅ Final output: {output.shape}")
-                return model, test_near, test_far, output, None, -1  # Success!
+                return model, test_near, test_far, output, None, -1
             except Exception as e:
                 print(f"  ❌ Decoder failed: {str(e)}")
                 return model, test_near, test_far, fused, None, -2
@@ -2602,7 +2321,6 @@ def test_complete_model_forward_with_debugging():
         print(f"❌ Model creation or early stage failed: {str(e)}")
         return None, None, None, None, None, -3
 
-# Run the complete test
 results = test_complete_model_forward_with_debugging()
 model, test_near, test_far, failed_tensor, success_tensor, failure_stage = results
 
@@ -2618,7 +2336,6 @@ else:
     print(f"  Failed at model creation or early stage")
 
 def create_dimension_fix_suggestions():
-    """Based on our analysis, suggest potential fixes"""
     print(f"\n🔧 SUGGESTED FIXES FOR TENSOR DIMENSION MISMATCH")
     print(f"="*55)
 
@@ -2647,14 +2364,10 @@ def create_dimension_fix_suggestions():
     print(f"   3. I'll implement the fix with more debugging")
 
 #-
-# Debugging section 5 removed for brevity
-
 def diagnose_tensor_mismatch_patterns():
-    """Analyze common tensor mismatch patterns in vision transformers"""
     print(f"\n🔍 TENSOR MISMATCH PATTERN ANALYSIS")
     print(f"="*50)
 
-    # Common problematic configurations
     configs = [
         {"img_size": 224, "patch_size": 16, "name": "Standard ViT-B/16"},
         {"img_size": 256, "patch_size": 16, "name": "Larger ViT-B/16"},
@@ -2682,13 +2395,10 @@ def diagnose_tensor_mismatch_patterns():
 diagnose_tensor_mismatch_patterns()
 
 def create_safe_focal_modulation():
-    """Create a safer version of FocalModulation with better error handling"""
     print(f"\n🛡️ CREATING SAFE FOCAL MODULATION")
     print(f"="*40)
 
     class SafeFocalModulation(nn.Module):
-        """Safer version with extensive validation and fallbacks"""
-
         def __init__(self, dim, focal_window=7, focal_level=2, focal_factor=2, bias=True, proj_drop=0.0):
             super().__init__()
             self.dim = dim
@@ -2696,7 +2406,6 @@ def create_safe_focal_modulation():
             self.focal_level = focal_level
             self.focal_factor = focal_factor
 
-            # Same architecture as before
             self.f = nn.Linear(dim, 2 * dim + 1, bias=bias)
             self.h = nn.Conv2d(dim, dim, kernel_size=1, stride=1, bias=bias)
             self.act = nn.GELU()
@@ -2722,11 +2431,9 @@ def create_safe_focal_modulation():
                 print(f"🔍 SafeFocalModulation Debug:")
                 print(f"  Input: B={B}, N={N}, C={C}")
 
-            # Calculate H and W with validation
             sqrt_N = N ** 0.5
             if sqrt_N != int(sqrt_N):
                 print(f"⚠️ Warning: N={N} is not a perfect square (√N = {sqrt_N})")
-                # Try to find closest valid dimensions
                 H = W = int(sqrt_N)
                 if H * W != N:
                     print(f"❌ Cannot reshape {N} patches into square grid")
@@ -2738,20 +2445,17 @@ def create_safe_focal_modulation():
             if debug:
                 print(f"  Calculated: H={H}, W={W} (H*W={H*W})")
 
-            # Linear projection
-            f_out = self.f(x)  # [B, N, 2*C + 1]
+            f_out = self.f(x)
 
-            # Split features
-            q = f_out[:, :, :C]                    # [B, N, C]
-            ctx = f_out[:, :, C:2*C]               # [B, N, C]
-            gates = f_out[:, :, 2*C:2*C+1]        # [B, N, 1]
+            q = f_out[:, :, :C]
+            ctx = f_out[:, :, C:2*C]
+            gates = f_out[:, :, 2*C:2*C+1]
 
             if debug:
                 print(f"  After split: q={q.shape}, ctx={ctx.shape}, gates={gates.shape}")
 
-            # Safe reshape with validation
             try:
-                ctx_2d = ctx.view(B, H, W, C).permute(0, 3, 1, 2).contiguous()  # [B, C, H, W]
+                ctx_2d = ctx.view(B, H, W, C).permute(0, 3, 1, 2).contiguous()
                 if debug:
                     print(f"  ✅ Reshape successful: {ctx_2d.shape}")
             except RuntimeError as e:
@@ -2759,7 +2463,6 @@ def create_safe_focal_modulation():
                 print(f"🔄 Using identity transformation as fallback")
                 return self.norm(self.proj(self.proj_drop(q)))
 
-            # Apply focal convolutions
             ctx_all = []
             for level, focal_layer in enumerate(self.focal_layers):
                 try:
@@ -2771,7 +2474,6 @@ def create_safe_focal_modulation():
                     print(f"⚠️ Focal level {level} failed: {str(e)}")
                     continue
 
-            # Aggregate focal contexts
             if len(ctx_all) > 0:
                 ctx_all = torch.stack(ctx_all, dim=0).mean(dim=0)
             else:
@@ -2779,9 +2481,8 @@ def create_safe_focal_modulation():
                 print(f"⚠️ No focal layers succeeded, using original context")
 
             ctx_all = self.h(ctx_all)
-            ctx_all = ctx_all.view(B, C, -1).permute(0, 2, 1).contiguous()  # [B, N, C]
+            ctx_all = ctx_all.view(B, C, -1).permute(0, 2, 1).contiguous()
 
-            # Gating and projection
             focal_ctx = self.act(ctx_all) * gates
             x = q * focal_ctx
             x = self.proj(x)
@@ -2792,11 +2493,9 @@ def create_safe_focal_modulation():
     print(f"✅ SafeFocalModulation class created")
     return SafeFocalModulation
 
-# Create the safe version
 SafeFocalModulation = create_safe_focal_modulation()
 
 def test_safe_focal_modulation():
-    """Test the safer version with various inputs"""
     print(f"\n🧪 TESTING SAFE FOCAL MODULATION")
     print(f"="*40)
 
@@ -2823,7 +2522,6 @@ def test_safe_focal_modulation():
 test_safe_focal_modulation()
 
 def prepare_model_fixes():
-    """Prepare different fix strategies"""
     print(f"\n🔧 PREPARED FIX STRATEGIES")
     print(f"="*35)
 
@@ -2881,7 +2579,6 @@ create_dimension_fix_suggestions()
 # | - Near tokens after positional embedding
 # | - Input to the failing focal block
 
-# Run compatibility analysis
 patches, focal_mod = analyze_patch_embedding_compatibility()
 
 #-
@@ -2892,7 +2589,6 @@ patches, focal_mod = analyze_patch_embedding_compatibility()
 # | 4. If FocalModulation test fails, what's the error message?
 # | 5. Are the returned `patches` and `focal_mod` objects None or actual objects?
 
-# Run the isolated test
 test_focal_modulation_isolated()
 
 #-
@@ -2928,12 +2624,10 @@ if test_model is not None:
     print("\n🔍 STEP 3: Testing Forward Pass with Debugging")
     print("=" * 50)
 
-    # Create test data
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     test_near = torch.randn(2, 3, 224, 224).to(device)
     test_far = torch.randn(2, 3, 224, 224).to(device)
 
-    # Ensure model is on the same device as inputs
     test_model = test_model.to(device)
 
     print(f"Test input shapes - Near: {test_near.shape}, Far: {test_far.shape}")
@@ -2966,8 +2660,6 @@ else:
 # | ## 8. Enhanced Loss Functions
 
 class EnhancedMFIFLoss(nn.Module):
-    """Enhanced multi-component loss for multi-focus image fusion"""
-
     def __init__(self,
                  l1_weight=1.0,
                  ssim_weight=0.5,
@@ -2983,17 +2675,14 @@ class EnhancedMFIFLoss(nn.Module):
         self.focus_weight = focus_weight
         self.adversarial_weight = adversarial_weight
 
-        # Perceptual loss with VGG19
         self.vgg = vgg19(pretrained=True).features[:16].eval()
         for param in self.vgg.parameters():
             param.requires_grad = False
 
-        # Gradient filters
         self.sobel_x = torch.tensor([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=torch.float32).unsqueeze(0).unsqueeze(0)
         self.sobel_y = torch.tensor([[-1, -2, -1], [0, 0, 0], [1, 2, 1]], dtype=torch.float32).unsqueeze(0).unsqueeze(0)
 
     def ssim_loss(self, pred, target, window_size=11, sigma=1.5):
-        """Compute SSIM loss"""
         def gaussian(window_size, sigma):
             gauss = torch.Tensor([exp(-(x - window_size//2)**2/float(2*sigma**2)) for x in range(window_size)])
             return gauss/gauss.sum()
@@ -3027,23 +2716,18 @@ class EnhancedMFIFLoss(nn.Module):
         return 1 - ssim_map.mean()
 
     def perceptual_loss(self, pred, target):
-        """Compute perceptual loss using VGG features"""
         pred_features = self.vgg(pred)
         target_features = self.vgg(target)
         return F.mse_loss(pred_features, target_features)
 
     def gradient_loss(self, pred, target):
-        """Compute gradient loss to preserve edges"""
-        # Move filters to correct device
         if self.sobel_x.device != pred.device:
             self.sobel_x = self.sobel_x.to(pred.device)
             self.sobel_y = self.sobel_y.to(pred.device)
 
-        # Convert to grayscale
         pred_gray = 0.299 * pred[:, 0:1] + 0.587 * pred[:, 1:2] + 0.114 * pred[:, 2:3]
         target_gray = 0.299 * target[:, 0:1] + 0.587 * target[:, 1:2] + 0.114 * target[:, 2:3]
 
-        # Compute gradients
         pred_grad_x = F.conv2d(pred_gray, self.sobel_x, padding=1)
         pred_grad_y = F.conv2d(pred_gray, self.sobel_y, padding=1)
         target_grad_x = F.conv2d(target_gray, self.sobel_x, padding=1)
@@ -3053,13 +2737,10 @@ class EnhancedMFIFLoss(nn.Module):
         return grad_loss
 
     def focus_quality_loss(self, pred, near, far):
-        """Focus quality preservation loss"""
-        # Laplacian variance as focus measure
         laplacian_kernel = torch.tensor([[0, 1, 0], [1, -4, 1], [0, 1, 0]], dtype=torch.float32).unsqueeze(0).unsqueeze(0)
         if laplacian_kernel.device != pred.device:
             laplacian_kernel = laplacian_kernel.to(pred.device)
 
-        # Convert to grayscale and compute focus quality
         def focus_quality(img):
             gray = 0.299 * img[:, 0:1] + 0.587 * img[:, 1:2] + 0.114 * img[:, 2:3]
             laplacian = F.conv2d(gray, laplacian_kernel, padding=1)
@@ -3069,33 +2750,26 @@ class EnhancedMFIFLoss(nn.Module):
         near_focus = focus_quality(near)
         far_focus = focus_quality(far)
 
-        # The fused image should have at least the maximum focus quality
         max_input_focus = torch.max(near_focus, far_focus)
         focus_loss = F.relu(max_input_focus - pred_focus).mean()
 
         return focus_loss
 
     def forward(self, pred, target, near=None, far=None):
-        """Compute total loss"""
         losses = {}
 
-        # L1 loss
         l1_loss = F.l1_loss(pred, target)
         losses['l1'] = l1_loss
 
-        # SSIM loss
         ssim_loss = self.ssim_loss(pred, target)
         losses['ssim'] = ssim_loss
 
-        # Perceptual loss
         perceptual_loss = self.perceptual_loss(pred, target)
         losses['perceptual'] = perceptual_loss
 
-        # Gradient loss
         gradient_loss = self.gradient_loss(pred, target)
         losses['gradient'] = gradient_loss
 
-        # Focus quality loss (if input images provided)
         if near is not None and far is not None:
             focus_loss = self.focus_quality_loss(pred, near, far)
             losses['focus'] = focus_loss
@@ -3103,7 +2777,6 @@ class EnhancedMFIFLoss(nn.Module):
             focus_loss = torch.tensor(0.0, device=pred.device)
             losses['focus'] = focus_loss
 
-        # Total weighted loss
         total_loss = (
             self.l1_weight * l1_loss +
             self.ssim_weight * ssim_loss +
@@ -3118,23 +2791,18 @@ class EnhancedMFIFLoss(nn.Module):
 # | ## 9. Training Pipeline
 
 def denormalize(tensor):
-    """Denormalize tensor for visualization"""
     mean = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1).to(tensor.device)
     std = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1).to(tensor.device)
     return torch.clamp(tensor * std + mean, 0, 1)
 
 def create_pseudo_gt(near, far):
-    """Create pseudo ground truth by selecting best focused regions"""
-    # Simple averaging as baseline - can be improved with focus maps
     return (near + far) / 2.0
 
 def train_model():
-    """Main training function"""
     print("=" * 60)
     print("INITIALIZING ENHANCED TRAINING PIPELINE")
     print("=" * 60)
 
-    # Initialize model
     model = FocalCrossViTHybrid(
         img_size=cfg.IMG_SIZE,
         patch_size=cfg.PATCH_SIZE,
@@ -3147,10 +2815,8 @@ def train_model():
         use_pretrained=cfg.USE_PRETRAINED
     ).to(cfg.DEVICE)
 
-    # Initialize loss function
     criterion = EnhancedMFIFLoss().to(cfg.DEVICE)
 
-    # Initialize optimizer with weight decay
     optimizer = optim.AdamW(
         model.parameters(),
         lr=cfg.LR,
@@ -3159,13 +2825,9 @@ def train_model():
         eps=1e-8
     )
 
-    # Initialize scheduler
     scheduler = CosineAnnealingLR(optimizer, T_max=cfg.EPOCHS, eta_min=1e-7)
 
-    # Initialize AMP
     scaler = GradScaler() if cfg.USE_AMP else None
-
-    # W&B initialization will be handled in the training function
 
     total_params = sum(p.numel() for p in model.parameters())
     print(f"Model: {total_params:,} parameters")
@@ -3175,16 +2837,13 @@ def train_model():
 # | Deep architectural analysis with multiple visualization perspectives
 
 def visualize_model_architecture_comprehensive(model, sample_input_near, sample_input_far):
-    """Comprehensive model architecture visualization with multiple dimensions"""
     print("\n" + "="*80)
     print("🏗️ COMPREHENSIVE MODEL ARCHITECTURE VISUALIZATION")
     print("="*80)
 
-    # 1. Model Summary with Layer Details
     print("\n📋 1. DETAILED MODEL SUMMARY")
     print("-" * 50)
     try:
-        # Create a more detailed summary
         def count_parameters(model):
             trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
             non_trainable = sum(p.numel() for p in model.parameters() if not p.requires_grad)
@@ -3198,23 +2857,20 @@ def visualize_model_architecture_comprehensive(model, sample_input_near, sample_
         print(f"Non-trainable Parameters: {non_trainable_params:,}")
         print(f"Model Size (MB): {total_params * 4 / 1024 / 1024:.2f}")
 
-        # Get model summary
         print("\nLayer-wise Summary:")
         try:
             summary(model, [(3, 224, 224), (3, 224, 224)], device=str(cfg.DEVICE))
         except Exception as e:
             print(f"Standard summary failed: {e}")
-            # Alternative manual summary
             print("\nManual Architecture Summary:")
             for name, module in model.named_modules():
-                if len(list(module.children())) == 0:  # Only leaf modules
+                if len(list(module.children())) == 0:
                     params = sum(p.numel() for p in module.parameters())
                     print(f"{name:<40} {str(type(module).__name__):<20} {params:>10,} params")
 
     except Exception as e:
         print(f"Error in model summary: {e}")
 
-    # 2. Component Analysis
     print(f"\n📊 2. COMPONENT ARCHITECTURE ANALYSIS")
     print("-" * 50)
 
@@ -3229,16 +2885,14 @@ def visualize_model_architecture_comprehensive(model, sample_input_near, sample_
         component_analysis[module_type]['total_params'] += sum(p.numel() for p in module.parameters())
         component_analysis[module_type]['modules'].append(name)
 
-    # Sort by parameter count
     sorted_components = sorted(component_analysis.items(), key=lambda x: x[1]['total_params'], reverse=True)
 
     print("Component Breakdown (by parameter count):")
-    for comp_name, comp_info in sorted_components[:15]:  # Top 15 components
+    for comp_name, comp_info in sorted_components[:15]:
         if comp_info['total_params'] > 0:
             percentage = (comp_info['total_params'] / total_params) * 100
             print(f"{comp_name:<25} {comp_info['count']:>3} instances {comp_info['total_params']:>12,} params ({percentage:>5.1f}%)")
 
-    # 3. Architecture Hierarchy Visualization
     print(f"\n🌳 3. MODEL HIERARCHY TREE")
     print("-" * 50)
 
@@ -3265,10 +2919,8 @@ def visualize_model_architecture_comprehensive(model, sample_input_near, sample_
 
     return component_analysis
 
-# Visualize architecture
-component_analysis = {}  # Initialize with fallback
+component_analysis = {}
 try:
-    # Create sample inputs
     sample_near = torch.randn(1, 3, cfg.IMG_SIZE, cfg.IMG_SIZE).to(cfg.DEVICE)
     sample_far = torch.randn(1, 3, cfg.IMG_SIZE, cfg.IMG_SIZE).to(cfg.DEVICE)
 
@@ -3282,32 +2934,26 @@ except Exception as e:
 # | ## 🔄 Computation Graph Visualization
 
 def create_computation_graph(model, sample_near, sample_far):
-    """Create and visualize computation graph"""
     print("\n" + "="*80)
     print("🔄 COMPUTATION GRAPH VISUALIZATION")
     print("="*80)
 
     try:
-        # Enable gradient computation
         sample_near.requires_grad_(True)
         sample_far.requires_grad_(True)
 
-        # Forward pass
         print("\n📊 Generating computation graph...")
         output = model(sample_near, sample_far)
 
-        # Create computation graph
         print("Creating visual computation graph...")
 
         try:
-            # Method 1: Using torchviz
             graph = torchviz.make_dot(output, params=dict(model.named_parameters()), show_attrs=True, show_saved=True)
             graph.format = 'png'
             graph_path = 'computation_graph'
             graph.render(graph_path, cleanup=True)
             print(f"✅ Computation graph saved as {graph_path}.png")
 
-            # Display basic graph info
             print(f"\nGraph Information:")
             print(f"Output shape: {output.shape}")
             print(f"Output requires_grad: {output.requires_grad}")
@@ -3316,7 +2962,6 @@ def create_computation_graph(model, sample_near, sample_far):
         except Exception as e:
             print(f"torchviz visualization failed: {e}")
 
-            # Alternative: Manual graph analysis
             print("\n📈 Manual Computation Analysis:")
 
             def analyze_computation_path(tensor, visited=None, depth=0):
@@ -3345,7 +2990,6 @@ def create_computation_graph(model, sample_near, sample_far):
         print(f"Computation graph error: {e}")
         return None
 
-# Generate computation graph
 try:
     sample_near = torch.randn(1, 3, cfg.IMG_SIZE, cfg.IMG_SIZE).to(cfg.DEVICE)
     sample_far = torch.randn(1, 3, cfg.IMG_SIZE, cfg.IMG_SIZE).to(cfg.DEVICE)
@@ -3359,13 +3003,11 @@ except Exception as e:
 # | ## 🎯 Attention Mechanism Visualization
 
 def visualize_attention_mechanisms(model):
-    """Visualize attention patterns and mechanisms"""
     print("\n" + "="*80)
     print("🎯 ATTENTION MECHANISM VISUALIZATION")
     print("="*80)
 
     try:
-        # Find attention modules
         attention_modules = []
         for name, module in model.named_modules():
             if 'attention' in name.lower() or 'attn' in name.lower():
@@ -3375,7 +3017,6 @@ def visualize_attention_mechanisms(model):
         for i, (name, module) in enumerate(attention_modules):
             print(f"{i+1:2d}. {name:<50} {type(module).__name__}")
 
-        # Analyze attention architecture
         print(f"\n📊 ATTENTION ARCHITECTURE ANALYSIS")
         print("-" * 50)
 
@@ -3396,7 +3037,6 @@ def visualize_attention_mechanisms(model):
         print(f"Self-Attention Modules: {self_attention_count}")
         print(f"Total Attention Modules: {len(attention_modules)}")
 
-        # Attention parameter analysis
         total_attn_params = 0
         for name, module in attention_modules:
             module_params = sum(p.numel() for p in module.parameters())
@@ -3414,8 +3054,7 @@ def visualize_attention_mechanisms(model):
         print(f"Attention visualization error: {e}")
         return []
 
-# Visualize attention mechanisms
-attention_modules = []  # Initialize with fallback
+attention_modules = []
 try:
     attention_modules = visualize_attention_mechanisms(model)
 except Exception as e:
@@ -3426,13 +3065,11 @@ except Exception as e:
 # | ## 📐 Model Topology & Data Flow Analysis
 
 def analyze_model_topology(model):
-    """Analyze model topology and data flow patterns"""
     print("\n" + "="*80)
     print("📐 MODEL TOPOLOGY & DATA FLOW ANALYSIS")
     print("="*80)
 
     try:
-        # 1. Model Depth Analysis
         print(f"\n📏 DEPTH ANALYSIS")
         print("-" * 30)
 
@@ -3444,7 +3081,6 @@ def analyze_model_topology(model):
         max_depth = get_max_depth(model)
         print(f"Maximum Model Depth: {max_depth} layers")
 
-        # 2. Skip Connection Analysis
         print(f"\n🔄 SKIP CONNECTION ANALYSIS")
         print("-" * 35)
 
@@ -3461,7 +3097,6 @@ def analyze_model_topology(model):
         print(f"Skip Connections: {skip_connections}")
         print(f"Residual Blocks: {residual_blocks}")
 
-        # 3. Input/Output Dimension Analysis
         print(f"\n📊 DIMENSION FLOW ANALYSIS")
         print("-" * 35)
 
@@ -3473,7 +3108,6 @@ def analyze_model_topology(model):
                 print(f"Input Near Shape: {sample_near.shape}")
                 print(f"Input Far Shape: {sample_far.shape}")
 
-                # Hook to capture intermediate shapes
                 intermediate_shapes = {}
 
                 def shape_hook(name):
@@ -3484,7 +3118,6 @@ def analyze_model_topology(model):
                             intermediate_shapes[name] = [o.shape if isinstance(o, torch.Tensor) else str(type(o)) for o in output]
                     return hook
 
-                # Register hooks for key modules
                 key_modules = ['patch_embed', 'cross_blocks', 'focal_blocks', 'decoder']
                 hooks = []
 
@@ -3493,11 +3126,9 @@ def analyze_model_topology(model):
                         hook = module.register_forward_hook(shape_hook(name))
                         hooks.append(hook)
 
-                # Forward pass to collect shapes
                 output = model(sample_near, sample_far)
                 print(f"Final Output Shape: {output.shape}")
 
-                # Display intermediate shapes
                 print(f"\nIntermediate Layer Shapes:")
                 for name, shape in intermediate_shapes.items():
                     if isinstance(shape, list):
@@ -3506,32 +3137,27 @@ def analyze_model_topology(model):
                         shape_str = str(shape)
                     print(f"  {name:<40}: {shape_str}")
 
-                # Remove hooks
                 for hook in hooks:
                     hook.remove()
 
         except Exception as e:
             print(f"Dimension analysis error: {e}")
 
-        # 4. Parameter Distribution Visualization
         print(f"\n📊 PARAMETER DISTRIBUTION")
         print("-" * 35)
 
-        # Create parameter distribution plot
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
 
-        # Pie chart of component parameters
         component_names = []
         component_params = []
 
         for name, module in model.named_modules():
-            if len(list(module.children())) == 0:  # Leaf modules only
+            if len(list(module.children())) == 0:
                 params = sum(p.numel() for p in module.parameters())
-                if params > 1000:  # Only significant components
+                if params > 1000:
                     component_names.append(name.split('.')[-1])
                     component_params.append(params)
 
-        # Group small components
         if len(component_names) > 10:
             top_10_indices = np.argsort(component_params)[-10:]
             other_params = sum(component_params[i] for i in range(len(component_params)) if i not in top_10_indices)
@@ -3542,14 +3168,12 @@ def analyze_model_topology(model):
         ax1.pie(component_params, labels=component_names, autopct='%1.1f%%', startangle=90)
         ax1.set_title('Parameter Distribution by Component')
 
-        # Bar chart of layer types
         layer_types = defaultdict(int)
         for name, module in model.named_modules():
             layer_type = type(module).__name__
             layer_params = sum(p.numel() for p in module.parameters())
             layer_types[layer_type] += layer_params
 
-        # Get top layer types
         top_layers = sorted(layer_types.items(), key=lambda x: x[1], reverse=True)[:10]
         layer_names, layer_params = zip(*top_layers)
 
@@ -3566,7 +3190,6 @@ def analyze_model_topology(model):
     except Exception as e:
         print(f"Topology analysis error: {e}")
 
-# Analyze model topology
 try:
     analyze_model_topology(model)
 except Exception as e:
@@ -3576,20 +3199,17 @@ except Exception as e:
 # | ## 🔬 Forward Pass Flow Visualization
 
 def visualize_forward_pass_flow(model):
-    """Visualize the forward pass data flow through the model"""
     print("\n" + "="*80)
     print("🔬 FORWARD PASS FLOW VISUALIZATION")
     print("="*80)
 
     try:
-        # Create sample inputs
         sample_near = torch.randn(1, 3, cfg.IMG_SIZE, cfg.IMG_SIZE).to(cfg.DEVICE)
         sample_far = torch.randn(1, 3, cfg.IMG_SIZE, cfg.IMG_SIZE).to(cfg.DEVICE)
 
         print(f"\n📊 TRACING FORWARD PASS")
         print("-" * 30)
 
-        # Hook to trace forward pass
         execution_order = []
         activation_stats = {}
 
@@ -3615,19 +3235,16 @@ def visualize_forward_pass_flow(model):
                     }
             return hook
 
-        # Register hooks
         hooks = []
         for name, module in model.named_modules():
-            if len(list(module.children())) == 0:  # Only leaf modules
+            if len(list(module.children())) == 0:
                 hook = module.register_forward_hook(trace_hook(name))
                 hooks.append(hook)
 
-        # Forward pass
         print("Executing forward pass...")
         with torch.no_grad():
             output = model(sample_near, sample_far)
 
-        # Remove hooks
         for hook in hooks:
             hook.remove()
 
@@ -3635,7 +3252,6 @@ def visualize_forward_pass_flow(model):
         print(f"Final output shape: {output.shape}")
         print(f"Total modules executed: {len(execution_order)}")
 
-        # Display execution flow
         print(f"\n🔄 EXECUTION FLOW (First 20 modules)")
         print("-" * 50)
         for i, module_name in enumerate(execution_order[:20]):
@@ -3644,7 +3260,6 @@ def visualize_forward_pass_flow(model):
         if len(execution_order) > 20:
             print(f"... and {len(execution_order) - 20} more modules")
 
-        # Display activation statistics
         print(f"\n📊 ACTIVATION STATISTICS (Key Modules)")
         print("-" * 50)
 
@@ -3658,11 +3273,9 @@ def visualize_forward_pass_flow(model):
                 print(f"  Shape: {stats['shape']}, Mean: {stats['mean']:.4f}, Std: {stats['std']:.4f}")
                 print(f"  Range: [{stats['min']:.4f}, {stats['max']:.4f}], Zeros: {stats['zeros']}")
 
-        # Create flow visualization
         print(f"\n📈 CREATING FLOW DIAGRAM")
         print("-" * 30)
 
-        # Simplified flow diagram
         flow_stages = [
             'Input (Near + Far)',
             'Patch Embedding',
@@ -3674,16 +3287,13 @@ def visualize_forward_pass_flow(model):
 
         fig, ax = plt.subplots(1, 1, figsize=(12, 8))
 
-        # Create a simple flow diagram
         y_positions = np.arange(len(flow_stages))
 
         for i, stage in enumerate(flow_stages):
-            # Draw box
             rect = plt.Rectangle((0, i-0.3), 3, 0.6, facecolor='lightblue', edgecolor='black')
             ax.add_patch(rect)
             ax.text(1.5, i, stage, ha='center', va='center', fontsize=10, weight='bold')
 
-            # Draw arrow to next stage
             if i < len(flow_stages) - 1:
                 ax.arrow(1.5, i+0.3, 0, 0.4, head_width=0.1, head_length=0.1, fc='black', ec='black')
 
@@ -3702,8 +3312,7 @@ def visualize_forward_pass_flow(model):
         print(f"Forward pass visualization error: {e}")
         return {}
 
-# Visualize forward pass flow
-activation_stats = {}  # Initialize with fallback
+activation_stats = {}
 try:
     activation_stats = visualize_forward_pass_flow(model)
 except Exception as e:
@@ -3714,17 +3323,14 @@ except Exception as e:
 # | ## 🎨 Model Architecture Summary Dashboard
 
 def create_architecture_dashboard(model, component_analysis, attention_modules, activation_stats):
-    """Create a comprehensive architecture dashboard"""
     print("\n" + "="*80)
     print("🎨 MODEL ARCHITECTURE SUMMARY DASHBOARD")
     print("="*80)
 
     try:
-        # Create comprehensive dashboard
         fig = plt.figure(figsize=(20, 16))
         gs = fig.add_gridspec(4, 4, height_ratios=[1, 1, 1, 1], width_ratios=[1, 1, 1, 1])
 
-        # 1. Parameter Distribution (Top-left)
         ax1 = fig.add_subplot(gs[0, 0:2])
         if component_analysis:
             comp_names = []
@@ -3737,7 +3343,6 @@ def create_architecture_dashboard(model, component_analysis, attention_modules, 
             ax1.pie(comp_params, labels=comp_names, autopct='%1.1f%%')
             ax1.set_title('Parameter Distribution', fontsize=12, weight='bold')
 
-        # 2. Model Statistics (Top-right)
         ax2 = fig.add_subplot(gs[0, 2:4])
         ax2.axis('off')
 
@@ -3759,21 +3364,17 @@ Embedding Dimension: {cfg.EMBED_DIM}
                 verticalalignment='top', fontfamily='monospace',
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="lightgray"))
 
-        # 3. Architecture Flow (Middle)
         ax3 = fig.add_subplot(gs[1, :])
         ax3.axis('off')
 
-        # Draw architecture flow
         stages = ['Input\n(2×3×224×224)', 'Patch\nEmbedding', 'Cross\nAttention', 'Focal\nTransformer', 'Decoder', 'Output\n(1×3×224×224)']
         x_positions = np.linspace(0.1, 0.9, len(stages))
 
         for i, (x, stage) in enumerate(zip(x_positions, stages)):
-            # Draw box
             bbox = dict(boxstyle="round,pad=0.02", facecolor="lightblue", edgecolor="black")
             ax3.text(x, 0.5, stage, ha='center', va='center', transform=ax3.transAxes,
                     bbox=bbox, fontsize=9, weight='bold')
 
-            # Draw arrow
             if i < len(stages) - 1:
                 next_x = x_positions[i + 1]
                 ax3.annotate('', xy=(next_x - 0.05, 0.5), xytext=(x + 0.05, 0.5),
@@ -3782,7 +3383,6 @@ Embedding Dimension: {cfg.EMBED_DIM}
 
         ax3.set_title('Architecture Data Flow', fontsize=14, weight='bold', y=0.8)
 
-        # 4. Layer Distribution (Bottom-left)
         ax4 = fig.add_subplot(gs[2, 0:2])
         if component_analysis:
             layer_counts = {}
@@ -3790,7 +3390,6 @@ Embedding Dimension: {cfg.EMBED_DIM}
                 if comp_info['count'] > 0:
                     layer_counts[comp_name] = comp_info['count']
 
-            # Get top 10 layer types
             top_layers = sorted(layer_counts.items(), key=lambda x: x[1], reverse=True)[:10]
             if top_layers:
                 layer_names, counts = zip(*top_layers)
@@ -3801,19 +3400,16 @@ Embedding Dimension: {cfg.EMBED_DIM}
                 ax4.set_xlabel('Count')
                 ax4.set_title('Layer Type Distribution', fontsize=12, weight='bold')
 
-        # 5. Memory Usage Estimation (Bottom-right)
         ax5 = fig.add_subplot(gs[2, 2:4])
 
-        # Estimate memory usage for different batch sizes
         batch_sizes = [1, 2, 4, 8, 16]
-        input_size = 3 * cfg.IMG_SIZE * cfg.IMG_SIZE * 4  # 4 bytes per float32
+        input_size = 3 * cfg.IMG_SIZE * cfg.IMG_SIZE * 4
 
         memory_usage = []
         for bs in batch_sizes:
-            # Rough estimation: input + parameters + activations
-            input_mem = bs * input_size * 2 / (1024**2)  # Two inputs (near + far)
-            param_mem = total_params * 4 / (1024**2)  # Parameters
-            activation_mem = bs * param_mem * 0.5  # Rough estimate for activations
+            input_mem = bs * input_size * 2 / (1024**2)
+            param_mem = total_params * 4 / (1024**2)
+            activation_mem = bs * param_mem * 0.5
             total_mem = input_mem + param_mem + activation_mem
             memory_usage.append(total_mem)
 
@@ -3823,7 +3419,6 @@ Embedding Dimension: {cfg.EMBED_DIM}
         ax5.set_title('Estimated Memory Usage', fontsize=12, weight='bold')
         ax5.grid(True, alpha=0.3)
 
-        # 6. Attention Analysis (Bottom)
         ax6 = fig.add_subplot(gs[3, :])
         ax6.axis('off')
 
@@ -3850,7 +3445,6 @@ Attention Parameters: {sum(sum(p.numel() for p in module.parameters()) for _, mo
     except Exception as e:
         print(f"Dashboard creation error: {e}")
 
-# Create architecture dashboard
 try:
     create_architecture_dashboard(model, component_analysis, attention_modules, activation_stats)
     print("\n🎉 COMPREHENSIVE ARCHITECTURE VISUALIZATION COMPLETE!")
@@ -3860,28 +3454,23 @@ except Exception as e:
 
 # | ## 9. Training Pipeline
 
-# Ensure model exists before training
 if 'model' not in locals() or model is None:
     print("⚠️ Model not available, skipping training section")
 else:
     print("\n🏋️ STARTING TRAINING PIPELINE")
     print("=" * 50)
 
-    # Reinitialize training components to ensure scope availability
     print("📋 Initializing training components...")
 
-    # Ensure necessary imports are available
     import torch.optim as optim
     from torch.optim.lr_scheduler import CosineAnnealingLR
     from torch.cuda.amp import GradScaler
     import time
 
-    # Ensure model is on correct device (fix for device mismatch)
     if 'model' in locals() and model is not None:
         model = model.to(cfg.DEVICE)
         print(f"  ✅ Model moved to device: {cfg.DEVICE}")
 
-    # Optimizer (ensure it's available in this scope)
     if 'optimizer' not in locals():
         optimizer = optim.AdamW(
             model.parameters(),
@@ -3892,17 +3481,14 @@ else:
         )
         print(f"  ✅ Optimizer initialized with LR={cfg.LR}")
 
-    # Loss function (ensure it's available in this scope)
     if 'criterion' not in locals():
         criterion = EnhancedMFIFLoss().to(cfg.DEVICE)
         print(f"  ✅ Loss function initialized")
 
-    # Scheduler (ensure it's available in this scope)
     if 'scheduler' not in locals():
         scheduler = CosineAnnealingLR(optimizer, T_max=cfg.EPOCHS, eta_min=1e-7)
         print(f"  ✅ Scheduler initialized")
 
-    # AMP Scaler for mixed precision training
     if cfg.USE_AMP:
         if 'scaler' not in locals():
             scaler = GradScaler()
@@ -3910,7 +3496,6 @@ else:
     else:
         scaler = None
 
-    # Initialize W&B for training tracking
     wandb_initialized = False
     if cfg.USE_WANDB:
         try:
@@ -3927,12 +3512,10 @@ else:
             cfg.USE_WANDB = False
             wandb_initialized = False
 
-    # Training loop
     best_loss = float('inf')
     patience_counter = 0
 
     for epoch in range(cfg.EPOCHS):
-        # Training phase
         model.train()
         train_losses = []
 
@@ -3940,7 +3523,6 @@ else:
         for batch_idx, (near, far) in enumerate(pbar):
             near, far = near.to(cfg.DEVICE), far.to(cfg.DEVICE)
 
-            # Create pseudo ground truth
             gt = create_pseudo_gt(near, far)
 
             optimizer.zero_grad()
@@ -3964,14 +3546,12 @@ else:
 
             train_losses.append(loss.item())
 
-            # Update progress bar
             pbar.set_postfix({
                 'Loss': f"{loss.item():.4f}",
                 'L1': f"{loss_dict['l1'].item():.4f}",
                 'SSIM': f"{loss_dict['ssim'].item():.4f}"
             })
 
-            # Log to W&B
             if cfg.USE_WANDB and wandb_initialized and batch_idx % 50 == 0:
                 wandb.log({
                     'train/loss': loss.item(),
@@ -3984,7 +3564,6 @@ else:
                     'epoch': epoch
                         })
 
-        # Validation phase
         model.eval()
         val_losses = []
 
@@ -4005,16 +3584,13 @@ else:
                 val_losses.append(loss.item())
                 pbar.set_postfix({'Val Loss': f"{loss.item():.4f}"})
 
-        # Update scheduler
         scheduler.step()
 
-        # Calculate epoch metrics
         avg_train_loss = np.mean(train_losses)
         avg_val_loss = np.mean(val_losses)
 
         print(f"Epoch {epoch+1}/{cfg.EPOCHS}: Train={avg_train_loss:.4f}, Val={avg_val_loss:.4f}, LR={optimizer.param_groups[0]['lr']:.2e}")
 
-        # Log epoch metrics
         if cfg.USE_WANDB and wandb_initialized:
             wandb.log({
                 'epoch/train_loss': avg_train_loss,
@@ -4023,7 +3599,6 @@ else:
                 'epoch': epoch
             })
 
-        # Save checkpoint
         if (epoch + 1) % cfg.SAVE_INTERVAL == 0:
             checkpoint = {
                 'epoch': epoch,
@@ -4035,13 +3610,11 @@ else:
                 'config': vars(cfg)
             }
             torch.save(checkpoint, f'checkpoint_epoch_{epoch+1}.pth')
-            pass  # Checkpoint saved
+            pass
 
-        # Early stopping check
         if avg_val_loss < best_loss:
             best_loss = avg_val_loss
             patience_counter = 0
-            # Save best model
             torch.save({
                 'model_state_dict': model.state_dict(),
                 'val_loss': best_loss,
@@ -4052,7 +3625,7 @@ else:
         else:
             patience_counter += 1
 
-        if patience_counter >= 10:  # Early stopping patience
+        if patience_counter >= 10:
             print(f"Early stopping triggered after {patience_counter} epochs without improvement")
             break
 
@@ -4062,7 +3635,6 @@ else:
 # | ## 10. Inference and Evaluation
 
 def evaluate_model(model, test_loader):
-    """Evaluate model performance"""
     model.eval()
     total_psnr = 0
     total_ssim = 0
@@ -4075,20 +3647,16 @@ def evaluate_model(model, test_loader):
             pred = model(near, far)
             gt = create_pseudo_gt(near, far)
 
-            # Denormalize for metrics
             pred_denorm = denormalize(pred).cpu().numpy()
             gt_denorm = denormalize(gt).cpu().numpy()
 
-            # Calculate metrics for each sample in batch
             for i in range(pred.size(0)):
                 pred_img = np.transpose(pred_denorm[i], (1, 2, 0))
                 gt_img = np.transpose(gt_denorm[i], (1, 2, 0))
 
-                # PSNR
                 psnr_val = psnr(gt_img, pred_img, data_range=1.0)
                 total_psnr += psnr_val
 
-                # SSIM
                 ssim_val = skimage_ssim(gt_img, pred_img, multichannel=True, data_range=1.0)
                 total_ssim += ssim_val
 
@@ -4104,13 +3672,11 @@ def evaluate_model(model, test_loader):
 # | ## 11. Comprehensive Training Visualization & Results Analysis
 
 def visualize_training_results(model, train_loader, val_loader):
-    """Comprehensive visualization of training results and fusion examples"""
     print("\n🎨 COMPREHENSIVE TRAINING RESULTS VISUALIZATION")
     print("=" * 60)
 
     model.eval()
 
-    # Get sample batches from both loaders
     train_sample = next(iter(train_loader))
     val_sample = next(iter(val_loader))
 
@@ -4118,15 +3684,12 @@ def visualize_training_results(model, train_loader, val_loader):
     near_val, far_val = val_sample[0][:2].to(cfg.DEVICE), val_sample[1][:2].to(cfg.DEVICE)
 
     with torch.no_grad():
-        # Generate fusion results
         fused_train = model(near_train, far_train)
         fused_val = model(near_val, far_val)
 
-        # Create comprehensive visualization
         fig, axes = plt.subplots(4, 6, figsize=(24, 16))
         fig.suptitle('🎯 Hybrid Transformer MFIF: Training Results & Fusion Examples', fontsize=18, fontweight='bold')
 
-        # Denormalization for display
         mean = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1).to(cfg.DEVICE)
         std = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1).to(cfg.DEVICE)
 
@@ -4136,22 +3699,18 @@ def visualize_training_results(model, train_loader, val_loader):
             ax.set_title(title, fontweight='bold', fontsize=12)
             ax.axis('off')
 
-        # Row 1: Training samples
         for i in range(4):
             col_offset = i + 1 if i < 2 else i + 2
             denorm_and_show(near_train[i], axes[0, col_offset], f'Near {i+1}')
 
-        # Row 2: Training samples (far focus)
         for i in range(4):
             col_offset = i + 1 if i < 2 else i + 2
             denorm_and_show(far_train[i], axes[1, col_offset], f'Far {i+1}')
 
-        # Row 3: Fused results
         for i in range(4):
             col_offset = i + 1 if i < 2 else i + 2
             denorm_and_show(fused_train[i], axes[2, col_offset], f'Fused {i+1}')
 
-        # Row 4: Validation examples
         denorm_and_show(near_val[0], axes[3, 1], 'Val Near')
         denorm_and_show(far_val[0], axes[3, 2], 'Val Far')
         denorm_and_show(fused_val[0], axes[3, 3], 'Val Fused')
@@ -4160,27 +3719,23 @@ def visualize_training_results(model, train_loader, val_loader):
             denorm_and_show(near_val[1], axes[3, 4], 'Val Near 2')
             denorm_and_show(fused_val[1], axes[3, 5], 'Val Fused 2')
 
-        # Add focus analysis in the first and last columns
-        # Column 0: Focus difference analysis
         for i in range(4):
             ax = axes[i, 0]
-            if i < 3:  # Training samples
+            if i < 3:
                 focus_diff = torch.abs(near_train[min(i, 3)] - far_train[min(i, 3)]).mean(dim=0)
                 im = ax.imshow(focus_diff.cpu(), cmap='hot', interpolation='nearest')
                 ax.set_title(f'Focus Diff {i+1}', fontweight='bold', fontsize=10)
-            else:  # Validation
+            else:
                 focus_diff = torch.abs(near_val[0] - far_val[0]).mean(dim=0)
                 im = ax.imshow(focus_diff.cpu(), cmap='hot', interpolation='nearest')
                 ax.set_title('Val Focus Diff', fontweight='bold', fontsize=10)
             ax.axis('off')
 
-        # Column 5: Metrics and analysis
         axes[0, 5].axis('off')
         axes[0, 5].text(0.1, 0.9, 'Model Performance:\n\n• Architecture: Hybrid\n  (CrossViT + Focal)\n• Synthetic Data: 100x\n• Transfer Learning: ✅\n• Focus-Aware: ✅',
                        transform=axes[0, 5].transAxes, fontsize=11, verticalalignment='top',
                        bbox=dict(boxstyle='round', facecolor='lightgreen', alpha=0.8))
 
-        # Model statistics
         total_params = sum(p.numel() for p in model.parameters())
         model_info = f"""Training Statistics:
 
@@ -4196,9 +3751,8 @@ Learning Rate: {cfg.LR}
                         verticalalignment='top', fontfamily='monospace',
                         bbox=dict(boxstyle='round', facecolor='lightblue', alpha=0.8))
 
-        # Focus quality analysis
         def calculate_focus_score(img_tensor):
-            gray = img_tensor.mean(dim=0)  # Convert to grayscale
+            gray = img_tensor.mean(dim=0)
             laplacian = torch.conv2d(gray.unsqueeze(0).unsqueeze(0),
                                    torch.tensor([[[[0, -1, 0], [-1, 4, -1], [0, -1, 0]]]], dtype=torch.float32).to(cfg.DEVICE),
                                    padding=1)
@@ -4230,7 +3784,6 @@ Higher = Better Focus
                         verticalalignment='top', fontfamily='monospace',
                         bbox=dict(boxstyle='round', facecolor='lightyellow', alpha=0.8))
 
-        # Training insights
         axes[3, 0].axis('off')
         insights = """🔍 Training Insights:
 
@@ -4252,15 +3805,12 @@ Higher = Better Focus
         plt.tight_layout()
         plt.show()
 
-    # Visualization completed
     return fused_train, fused_val
 
 def generate_fusion_comparison_grid():
-    """Generate a detailed comparison grid showing fusion quality"""
     print("\n🔬 DETAILED FUSION QUALITY ANALYSIS")
     print("-" * 50)
 
-    # Get diverse validation samples
     val_samples = []
     val_iter = iter(val_loader)
     for _ in range(min(3, len(val_loader))):
@@ -4274,7 +3824,6 @@ def generate_fusion_comparison_grid():
         print("❌ No validation samples available")
         return
 
-    # Create detailed comparison
     fig, axes = plt.subplots(len(val_samples), 4, figsize=(16, 4*len(val_samples)))
     if len(val_samples) == 1:
         axes = axes.reshape(1, -1)
@@ -4292,10 +3841,8 @@ def generate_fusion_comparison_grid():
             if 'trained_model' in globals():
                 fused = trained_model(near, far)
             else:
-                # Fallback to simple fusion
                 fused = (near + far) / 2
 
-            # Simple baseline comparison
             simple_average = (near + far) / 2
 
             def show_img(tensor, ax, title):
@@ -4312,19 +3859,15 @@ def generate_fusion_comparison_grid():
     plt.tight_layout()
     plt.show()
 
-    # Analysis completed
-
 # | ## 12. Main Execution Pipeline
 
 if __name__ == "__main__":
     print("Hybrid Transformer MFIF Pipeline - Enhanced with transfer learning and synthetic data")
 
     try:
-        # Train the model
         trained_model = train_model()
         print("Training completed successfully!")
 
-        # Save the trained model
         print("Saving trained model...")
         torch.save({
             'model_state_dict': trained_model.state_dict(),
