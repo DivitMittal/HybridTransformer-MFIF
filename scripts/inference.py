@@ -215,7 +215,8 @@ class InferenceConfig:
             alt_model_paths = [
                 "models/model_max.pth",
                 "kaggle-outputs/model_max.pth",
-                "/kaggle/input/HybridTransformer-model/model_max.pth",
+                "/kaggle/input/hybridtransformer-model/pytorch/default/3/model_max.pth",
+                "/kaggle/input/hybridtransformer-model/pytorch/default/4/best_model.pth",
             ]
 
             for alt_path in alt_model_paths:
