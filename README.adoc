@@ -202,16 +202,6 @@ The implementation includes comprehensive evaluation metrics tailored for multi-
 * *QABF*: Quality Assessment Based on Edge Information
 * *SF*: Spatial Frequency
 * *EI*: Edge Intensity
-* *Focus Transfer*: Custom focus preservation measure
-* *Detail Preservation*: Edge and texture retention
-
-=== Custom Fusion Quality Assessment
-
-The implementation includes novel metrics specifically designed for transformer-based fusion:
-
-* Focus transfer efficiency
-* Detail preservation analysis
-* Statistical analysis with mean and standard deviation reporting
 
 == File Structure
 
@@ -219,14 +209,7 @@ The implementation includes novel metrics specifically designed for transformer-
 HybridTransformer-MFIF/
 ├── scripts/
 │   ├── training.py         # Main training script (compilable to notebook via py2nb)
-│   ├── inference.py        # Main inference script (compilable to notebook via py2nb)
-│   └── aux/               # Auxiliary modules
-│       ├── model.py        # Hybrid transformer architecture implementation
-│       ├── data_loader.py  # Lytro dataset handling with augmentation
-│       ├── train.py        # Training utilities and loops
-│       ├── inference.py    # Inference helper functions
-│       ├── losses.py       # Multi-component loss functions
-│       └── metrics.py      # Comprehensive evaluation metrics
+│   └── inference.py        # IFCNN inference & evaluation with comprehensive metrics
 ├── notebooks/
 │   ├── training/          # Training notebooks
 │   │   ├── main.ipynb     # Compiled training notebook
@@ -235,18 +218,24 @@ HybridTransformer-MFIF/
 │       ├── main.ipynb     # Compiled inference notebook
 │       └── kernel-metadata.json  # Kaggle kernel metadata
 ├── datasets/
-│   └── lytro-multi-focal/ # Lytro multi-focus dataset
+│   └── lytro-multi-focal/ # Lytro multi-focus dataset (20 image pairs)
+├── models/                # Trained model weights
+│   ├── model_max.pth      # IFCNN model with MAX fusion scheme
+│   ├── model_chk1.pth     # Training checkpoint 1
+│   └── model_ckh2.pth     # Training checkpoint 2
 ├── assets/               # Visual assets and documentation
 │   ├── model_architecture.png      # Architecture diagram
 │   ├── model_computation_graph.png # Computation graph
 │   └── logo.png          # Project logo
-├── checkpoints/          # Model checkpoints (created during training)
-├── results/              # Inference outputs (created during inference)
 ├── flake/                # Nix configuration files
-└── .github/              # CI/CD workflows
-    └── workflows/
-        ├── flake-check.yml        # Nix flake validation
-        └── flake-lock-update.yml  # Automated dependency updates
+│   ├── devshells.nix     # Development environment
+│   ├── checks.nix        # CI/CD checks
+│   └── formatters.nix    # Code formatting
+├── flake.nix             # Main Nix flake configuration
+├── flake.lock            # Locked dependency versions
+├── pyproject.toml        # Python project configuration
+├── CLAUDE.md             # Project documentation for AI assistants
+└── README.adoc           # This file
 ----
 
 == Key Features
