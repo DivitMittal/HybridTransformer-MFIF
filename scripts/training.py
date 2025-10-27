@@ -11,12 +11,6 @@
 # | - **📊 Kaggle Notebook**: [Training Pipeline](https://www.kaggle.com/code/divitmittal/hybrid-transformer-mfif)
 # | - **📊 Kaggle Inference/Evaluation Notebook**: [Inference & Evaluation](https://www.kaggle.com/code/divitmittal/hybridtransformer-mfif-inference-evaluation)
 # | - **📦 Dataset**: [Lytro Multi-Focus Dataset on Kaggle](https://www.kaggle.com/datasets/divitmittal/lytro-multi-focal-images)
-# |
-# | ## 🎯 Enhanced Features for Data-Scarce Training
-# | - **Synthetic Data Generation**: 100x dataset expansion through realistic focus pair synthesis
-# | - **Advanced Augmentation**: Heavy regularization with focus-aware transformations
-# | - **Transfer Learning**: Pre-trained Vision Transformer backbone for better initialization
-# | - **Progressive Training**: Curriculum learning with gradual resolution increase
 
 # | ## 1. Setup and Installation
 
