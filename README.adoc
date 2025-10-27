@@ -58,34 +58,6 @@ This repository implements a novel hybrid architecture for Multi-Focal Image Fus
 
 This is a research-oriented implementation designed for deep learning practitioners working on computer vision, image fusion, and transformer architectures.
 
-== 🎯 Getting Started
-
-Choose your platform based on your needs:
-
-=== 🚀 Try the Demo (No Setup Required)
-Visit our https://huggingface.co/spaces/user/HybridTransformer-MFIF[**HuggingFace Spaces Demo**] to:
-
-* Test the model with your own images
-* See fusion results instantly
-* Understand the model capabilities
-* No installation required
-
-=== 📊 Train Your Own Model (Kaggle)
-Use our https://www.kaggle.com/code/user/hybrid-transformer-mfif[**Kaggle Notebook**] to:
-
-* Train from scratch with GPU acceleration
-* Follow the complete tutorial
-* Access the Lytro dataset directly
-* Get hands-on experience with the full pipeline
-
-=== 💻 Development & Research (GitHub)
-Clone this repository for:
-
-* Custom modifications and research
-* Local development environment
-* Advanced configurations
-* Contributing to the project
-
 == Architecture
 
 image::model_architecture.png[FocalCrossViTHybrid Architecture,align="center",width=800]
@@ -151,8 +123,6 @@ The implementation is designed for the *Lytro Multi-Focus Dataset*:
 * *Triple Series*: 4 series with three focus levels each
 * *Automatic Detection*: Dynamic loading of available image pairs
 
-The dataset is included in the `datasets/Lytro` directory and consists of image pairs with different focal planes, providing ground truth for multi-focal fusion research.
-
 == Installation
 
 === Prerequisites
@@ -174,6 +144,7 @@ nix develop  # or direnv allow (if using nix-direnv)
 
 [source,bash]
 ----
+uv venv
 uv sync
 ----
 
@@ -261,26 +232,6 @@ HybridTransformer-MFIF/
 * *Statistical analysis* with confidence intervals
 * *Focus transfer assessment* for fusion quality
 * *Detail preservation analysis* for texture retention
-
-== Research Applications
-
-This implementation is specifically designed for research purposes and includes:
-
-=== Experimental Support
-
-* *Ablation study support* through modular architecture
-* *Extensive logging* for experiment tracking with Weights & Biases API
-* *Reproducible results* with deterministic operations
-* *Flexible configuration* for different experimental setups
-
-=== Performance Benchmarking
-
-The hybrid architecture is designed to achieve:
-
-* *Superior fusion quality* compared to traditional CNN-based methods
-* *Preserved focus information* from both input images
-* *Enhanced detail retention* through multi-scale processing
-* *Robust performance* across different scene types and lighting conditions
 
 == License
 
