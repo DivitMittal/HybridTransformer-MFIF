@@ -5,9 +5,11 @@
 # |
 # | ## 🔗 Project Links
 # | - **📁 Source Code**: [GitHub Repository](https://github.com/DivitMittal/HybridTransformer-MFIF)
-# | - **🤗 Model Repository**: [HuggingFace Model](https://huggingface.co/divitmittal/HybridTransformer-MFIF)
 # | - **🚀 Live Demo**: [HuggingFace Spaces](https://huggingface.co/spaces/divitmittal/HybridTransformer-MFIF)
+# | - **🤗 Model Repository**: [HuggingFace Model](https://huggingface.co/divitmittal/HybridTransformer-MFIF)
+# | - **📊 Kaggle Model**: [Kaggle Model Page](https://www.kaggle.com/models/divitmittal/hybridtransformer-model)
 # | - **📊 Kaggle Notebook**: [Training Pipeline](https://www.kaggle.com/code/divitmittal/hybrid-transformer-mfif)
+# | - **📊 Kaggle Inference/Evaluation Notebook**: [Inference & Evaluation](https://www.kaggle.com/code/divitmittal/hybridtransformer-mfif-inference-evaluation)
 # | - **📦 Dataset**: [Lytro Multi-Focus Dataset on Kaggle](https://www.kaggle.com/datasets/divitmittal/lytro-multi-focal-images)
 # |
 # | ## 🎯 Enhanced Features for Data-Scarce Training
