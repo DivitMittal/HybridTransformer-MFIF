@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "HybridTransformer-MFIF: Multi-Focus Image Fusion via Focal Transformer & CrossViT Hybrid Architecture"
+version: 0.0.1
+date-released: 2025-11-12
+url: "https://github.com/DivitMittal/HybridTransformer-MFIF"
+repository-code: "https://github.com/DivitMittal/HybridTransformer-MFIF"
+license: MIT
+authors:
+  - family-names: "Mittal"
+    given-names: "Divit"
+    email: "64.69.76.69.74.m@gmail.com"
+    orcid: "https://orcid.org/0000-0000-0000-0000"  # Update with your ORCID if available
+keywords:
+  - "multi-focus image fusion"
+  - "MFIF"
+  - "focal transformer"
+  - "cross-vit"
+  - "vision transformer"
+  - "deep learning"
+  - "computer vision"
+  - "image fusion"
+  - "attention mechanism"
+  - "hybrid architecture"
+  - "lytro dataset"
+abstract: >
+  A novel hybrid architecture for Multi-Focal Image Fusion (MFIF) combining
+  Focal Transformer and CrossViT architectures. The model processes image pairs
+  with different focal planes to create a single fused image that combines the
+  best focused regions from both inputs. Key features include adaptive spatial
+  attention through focal modulation, multi-scale cross-attention between input
+  images, and a comprehensive multi-component loss function combining L1, SSIM,
+  perceptual, gradient, and focus-aware losses. The implementation achieves
+  state-of-the-art fusion quality on the Lytro multi-focus dataset with
+  comprehensive evaluation metrics including PSNR, SSIM, VIF, QABF, and custom
+  fusion quality measures.
+references:
+  - type: software
+    title: "HuggingFace Model Repository"
+    url: "https://huggingface.co/divitmittal/HybridTransformer-MFIF"
+  - type: software
+    title: "HuggingFace Space - Interactive Demo"
+    url: "https://huggingface.co/spaces/divitmittal/HybridTransformer-MFIF"
+  - type: software
+    title: "Kaggle Model Repository"
+    url: "https://www.kaggle.com/models/divitmittal/hybridtransformer-model"
+  - type: software
+    title: "Kaggle Training Kernel"
+    url: "https://www.kaggle.com/code/divitmittal/hybrid-transformer-mfif"
+  - type: software
+    title: "Kaggle Inference & Evaluation Kernel"
+    url: "https://www.kaggle.com/code/divitmittal/hybridtransformer-mfif-inference-evaluation"
+  - type: dataset
+    title: "Lytro Multi-Focal Images Dataset"
+    url: "https://www.kaggle.com/datasets/divitmittal/lytro-multi-focal-images"

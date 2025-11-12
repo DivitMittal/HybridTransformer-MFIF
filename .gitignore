@@ -18,7 +18,7 @@ result-*
 ## Datasets
 datasets/lytro*
 
-## AI
+## Tools
 .crush/
 .serena*
 *local.json
