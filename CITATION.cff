@@ -7,11 +7,6 @@ date-released: 2025-11-12
 url: "https://github.com/DivitMittal/HybridTransformer-MFIF"
 repository-code: "https://github.com/DivitMittal/HybridTransformer-MFIF"
 license: MIT
-authors:
-  - family-names: "Mittal"
-    given-names: "Divit"
-    email: "64.69.76.69.74.m@gmail.com"
-    orcid: "https://orcid.org/0000-0000-0000-0000"  # Update with your ORCID if available
 keywords:
   - "multi-focus image fusion"
   - "MFIF"
