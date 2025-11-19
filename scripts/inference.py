@@ -645,7 +645,9 @@ if __name__ == "__main__":
 
         if model is None:
             print(" Could not load HybridTransformer model. Exiting...")
-            exit(1)
+            raise RuntimeError(
+                "Model loading failed. Please check MODEL_PATH and ensure the model file exists."
+            )
 
         print("\n Running model evaluation...")
         metrics_results = evaluate_model(model, inference_loader, cfg)
