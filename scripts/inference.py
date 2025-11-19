@@ -196,36 +196,60 @@ class InferenceConfig:
 
     def __post_init__(self):
         if not Path(self.DATA_ROOT).exists():
+            home = Path.home()
             alt_paths = [
-                "../datasets/lytro-multi-focal",
-                "./datasets/lytro-multi-focal",
                 "datasets/lytro-multi-focal",
+                "./datasets/lytro-multi-focal",
+                "../datasets/lytro-multi-focal",
+                "../../datasets/lytro-multi-focal",
+                "../../../datasets/lytro-multi-focal",
                 "/kaggle/input/lytro-multi-focal-images",
+                home / "Projects/ht-mfif/gh-source/HybridTransformer-MFIF/datasets/lytro-multi-focal",
             ]
 
             for alt_path in alt_paths:
                 if Path(alt_path).exists():
-                    self.DATA_ROOT = alt_path
+                    self.DATA_ROOT = str(alt_path)
                     print(f" Updated DATA_ROOT to: {self.DATA_ROOT}")
                     break
             else:
                 print(f"  Warning: DATA_ROOT not found at {self.DATA_ROOT}")
+                print(f"  Searched locations: {len(alt_paths)} paths")
 
         if not Path(self.MODEL_PATH).exists():
+            home = Path.home()
             alt_model_paths = [
                 "models/model_max.pth",
+                "./models/model_max.pth",
+                "../models/model_max.pth",
+                "../../models/model_max.pth",
+                "../../../models/model_max.pth",
                 "kaggle-outputs/model_max.pth",
+                "./kaggle-outputs/model_max.pth",
+                "../kaggle-outputs/model_max.pth",
                 "/kaggle/input/hybridtransformer-model/pytorch/default/3/model_max.pth",
                 "/kaggle/input/hybridtransformer-model/pytorch/default/4/best_model.pth",
+                "/kaggle/input/hybridtransformer-model/model_max.pth",
+                home / "Projects/ht-mfif/gh-source/HybridTransformer-MFIF/models/model_max.pth",
             ]
 
             for alt_path in alt_model_paths:
-                if Path(alt_path).exists():
-                    self.MODEL_PATH = alt_path
+                alt_path_str = str(alt_path)
+                if "*" in alt_path_str:
+                    import glob
+
+                    matches = glob.glob(alt_path_str)
+                    if matches:
+                        self.MODEL_PATH = matches[0]
+                        print(f" Updated MODEL_PATH to: {self.MODEL_PATH}")
+                        break
+                elif Path(alt_path).exists():
+                    self.MODEL_PATH = str(alt_path)
                     print(f" Updated MODEL_PATH to: {self.MODEL_PATH}")
                     break
             else:
                 print(f"  Warning: MODEL_PATH not found at {self.MODEL_PATH}")
+                print(f"  Searched locations: {len(alt_model_paths)} paths")
 
 cfg = InferenceConfig()
 cfg.__post_init__()
@@ -559,52 +583,6 @@ def visualize_inference_results(model, data_loader, config, num_samples=4):
     print(" Visualization complete!")
     return fused_batch
 
-def create_fusion_comparison(model, data_loader, config):
-    model.eval()
-
-    print(" Creating fusion comparison...")
-
-    sample_batch = next(iter(data_loader))
-    near, far = sample_batch[0][:2].to(config.DEVICE), sample_batch[1][:2].to(
-        config.DEVICE
-    )
-
-    with torch.no_grad():
-        HybridTransformer_fusion = model(near, far)
-        simple_average = (near + far) / 2
-
-        fig, axes = plt.subplots(2, 4, figsize=(16, 8))
-        fig.suptitle(
-            " Multi-Focus Image Fusion Comparison", fontsize=16, fontweight="bold"
-        )
-
-        def show_img(tensor, ax, title):
-            img = denormalize(tensor.squeeze(0), config.MEAN, config.STD)
-            ax.imshow(img.cpu().permute(1, 2, 0))
-            ax.set_title(title, fontweight="bold")
-            ax.axis("off")
-
-        for sample_idx in range(2):
-            show_img(
-                near[sample_idx], axes[sample_idx, 0], f"Near Focus {sample_idx+1}"
-            )
-            show_img(far[sample_idx], axes[sample_idx, 1], f"Far Focus {sample_idx+1}")
-            show_img(
-                simple_average[sample_idx],
-                axes[sample_idx, 2],
-                f"Simple Average {sample_idx+1}",
-            )
-            show_img(
-                HybridTransformer_fusion[sample_idx],
-                axes[sample_idx, 3],
-                f"HybridTransformer-MAX {sample_idx+1}",
-            )
-
-        plt.tight_layout()
-        plt.show()
-
-    print(" Comparison complete!")
-
 # -
 # | ## 9. Main Inference Pipeline
 
@@ -654,7 +632,6 @@ if __name__ == "__main__":
 
         print("\n Generating visualizations...")
         fused_examples = visualize_inference_results(model, inference_loader, cfg)
-        create_fusion_comparison(model, inference_loader, cfg)
 
         print(f"\n INFERENCE COMPLETE!")
         print(f"=" * 80)
