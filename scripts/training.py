@@ -3,14 +3,14 @@
 # | The model combines the strengths of Focal Transformers for spatial modulation and Cross-view Vision Transformers (CrossViT)
 # | for fusing information from near and far-focused images with state-of-the-art performance.
 # |
-# | ## 🔗 Project Links
-# | - **📁 Source Code**: [GitHub Repository](https://github.com/DivitMittal/HybridTransformer-MFIF)
-# | - **🚀 Live Demo**: [HuggingFace Spaces](https://huggingface.co/spaces/divitmittal/HybridTransformer-MFIF)
-# | - **🤗 Model Repository**: [HuggingFace Model](https://huggingface.co/divitmittal/HybridTransformer-MFIF)
-# | - **📊 Kaggle Model**: [Kaggle Model Page](https://www.kaggle.com/models/divitmittal/hybridtransformer-model)
-# | - **📊 Kaggle Notebook**: [Training Pipeline](https://www.kaggle.com/code/divitmittal/hybrid-transformer-mfif)
-# | - **📊 Kaggle Inference/Evaluation Notebook**: [Inference & Evaluation](https://www.kaggle.com/code/divitmittal/hybridtransformer-mfif-inference-evaluation)
-# | - **📦 Dataset**: [Lytro Multi-Focus Dataset on Kaggle](https://www.kaggle.com/datasets/divitmittal/lytro-multi-focal-images)
+# | ##  Project Links
+# | - ** Source Code**: [GitHub Repository](https://github.com/DivitMittal/HybridTransformer-MFIF)
+# | - ** Live Demo**: [HuggingFace Spaces](https://huggingface.co/spaces/divitmittal/HybridTransformer-MFIF)
+# | - ** Model Repository**: [HuggingFace Model](https://huggingface.co/divitmittal/HybridTransformer-MFIF)
+# | - ** Kaggle Model**: [Kaggle Model Page](https://www.kaggle.com/models/divitmittal/hybridtransformer-model)
+# | - ** Kaggle Notebook**: [Training Pipeline](https://www.kaggle.com/code/divitmittal/hybrid-transformer-mfif)
+# | - ** Kaggle Inference/Evaluation Notebook**: [Inference & Evaluation](https://www.kaggle.com/code/divitmittal/hybridtransformer-mfif-inference-evaluation)
+# | - ** Dataset**: [Lytro Multi-Focus Dataset on Kaggle](https://www.kaggle.com/datasets/divitmittal/lytro-multi-focal-images)
 
 # | ## 1. Setup and Installation
 
@@ -25,19 +25,19 @@ import random
 from pathlib import Path
 import matplotlib.pyplot as plt
 
-print("✅ Basic Python libraries imported successfully")
-print(f"📦 NumPy version: {np.__version__}")
-print(f"🖼️ Matplotlib backend: {plt.get_backend()}")
+print(" Basic Python libraries imported successfully")
+print(f" NumPy version: {np.__version__}")
+print(f" Matplotlib backend: {plt.get_backend()}")
 
 #-
 # | ### Progress Bar Setup
 try:
     from tqdm.notebook import tqdm
-    print("✅ Using Jupyter notebook tqdm for enhanced progress bars")
+    print(" Using Jupyter notebook tqdm for enhanced progress bars")
     TQDM_TYPE = "notebook"
 except ImportError:
     from tqdm import tqdm
-    print("✅ Using standard tqdm for progress bars")
+    print(" Using standard tqdm for progress bars")
     TQDM_TYPE = "standard"
 
 #-
@@ -52,14 +52,14 @@ from torch.cuda.amp import autocast, GradScaler
 from torchvision import transforms
 from torchvision.models import vgg19
 
-print("✅ PyTorch framework imported successfully")
-print(f"🔥 PyTorch version: {torch.__version__}")
-print(f"🎯 CUDA available: {torch.cuda.is_available()}")
+print(" PyTorch framework imported successfully")
+print(f" PyTorch version: {torch.__version__}")
+print(f" CUDA available: {torch.cuda.is_available()}")
 if torch.cuda.is_available():
-    print(f"🚀 GPU device: {torch.cuda.get_device_name(0)}")
-    print(f"💾 GPU memory: {torch.cuda.get_device_properties(0).total_memory / 1024**3:.1f} GB")
+    print(f" GPU device: {torch.cuda.get_device_name(0)}")
+    print(f" GPU memory: {torch.cuda.get_device_properties(0).total_memory / 1024**3:.1f} GB")
 else:
-    print("💻 Running on CPU")
+    print(" Running on CPU")
 
 #-
 # | ### Computer Vision Libraries
@@ -69,10 +69,10 @@ from scipy.ndimage import gaussian_filter
 from scipy import ndimage
 import cv2
 
-print("✅ Computer vision libraries loaded")
-print("🔬 scikit-image: SSIM/PSNR metrics available")
-print("🌊 SciPy: Advanced image filtering available")
-print(f"👁️ OpenCV version: {cv2.__version__}")
+print(" Computer vision libraries loaded")
+print(" scikit-image: SSIM/PSNR metrics available")
+print(" SciPy: Advanced image filtering available")
+print(f" OpenCV version: {cv2.__version__}")
 
 #-
 # | ### Advanced Visualization Libraries
@@ -84,7 +84,7 @@ try:
     import torchviz
     visualization_status['torchviz'] = 'Available for computation graphs'
 except ImportError:
-    print("⚠️ torchviz not available. Install with: pip install torchviz")
+    print(" torchviz not available. Install with: pip install torchviz")
     torchviz = None
     visualization_status['torchviz'] = 'Not available'
 
@@ -92,7 +92,7 @@ try:
     from torchsummary import summary
     visualization_status['torchsummary'] = 'Available for model summaries'
 except ImportError:
-    print("⚠️ torchsummary not available. Install with: pip install torchsummary")
+    print(" torchsummary not available. Install with: pip install torchsummary")
     summary = None
     visualization_status['torchsummary'] = 'Not available'
 
@@ -100,7 +100,7 @@ try:
     import networkx as nx
     visualization_status['networkx'] = 'Available for graph analysis'
 except ImportError:
-    print("⚠️ networkx not available. Install with: pip install networkx")
+    print(" networkx not available. Install with: pip install networkx")
     nx = None
     visualization_status['networkx'] = 'Not available'
 
@@ -108,11 +108,11 @@ try:
     import seaborn as sns
     visualization_status['seaborn'] = 'Available for statistical plots'
 except ImportError:
-    print("⚠️ seaborn not available. Install with: pip install seaborn")
+    print(" seaborn not available. Install with: pip install seaborn")
     sns = None
     visualization_status['seaborn'] = 'Not available'
 
-print("\n📊 Visualization Libraries Status:")
+print("\n Visualization Libraries Status:")
 for lib, status in visualization_status.items():
     print(f"  • {lib}: {status}")
 
@@ -122,10 +122,10 @@ try:
     from kaggle_secrets import UserSecretsClient
     client = UserSecretsClient()
     wandb_api_key = client.get_secret("wandb")
-    print("✅ Kaggle secrets: Loaded W&B API key")
+    print(" Kaggle secrets: Loaded W&B API key")
 except (ImportError, Exception) as e:
     wandb_api_key = None
-    print(f"⚠️ Kaggle secrets not available (running locally): {type(e).__name__}")
+    print(f" Kaggle secrets not available (running locally): {type(e).__name__}")
 
 try:
     import wandb
@@ -133,16 +133,16 @@ try:
     if wandb_api_key:
         try:
             wandb.login(key=wandb_api_key)
-            print("✅ Weights & Biases: Logged in successfully")
+            print(" Weights & Biases: Logged in successfully")
         except:
-            print("⚠️ Weights & Biases: Available but login failed - will use anonymous mode")
+            print(" Weights & Biases: Available but login failed - will use anonymous mode")
     else:
-        print("⚠️ Weights & Biases: No API key available - will use anonymous mode")
+        print(" Weights & Biases: No API key available - will use anonymous mode")
 except ImportError:
     WANDB_AVAILABLE = False
-    print("❌ Weights & Biases: Not available")
+    print(" Weights & Biases: Not available")
 
-print(f"📈 Experiment tracking enabled: {WANDB_AVAILABLE}")
+print(f" Experiment tracking enabled: {WANDB_AVAILABLE}")
 
 #-
 # | ### Environment Configuration
@@ -151,14 +151,14 @@ warnings.filterwarnings("ignore", category=UserWarning)
 
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
-print("\n🌟 ENVIRONMENT SETUP COMPLETE")
+print("\n ENVIRONMENT SETUP COMPLETE")
 print("=" * 50)
-print(f"🖥️  Computing device: {device}")
-print(f"🐍 Python environment ready")
-print(f"🔥 PyTorch {torch.__version__} configured")
-print(f"📊 Progress tracking: {TQDM_TYPE}")
-print(f"📈 Experiment logging: {'Enabled' if WANDB_AVAILABLE else 'Disabled'}")
-print(f"🎨 Visualization tools: {sum(1 for status in visualization_status.values() if 'Available' in status)}/{len(visualization_status)} loaded")
+print(f"  Computing device: {device}")
+print(f" Python environment ready")
+print(f" PyTorch {torch.__version__} configured")
+print(f" Progress tracking: {TQDM_TYPE}")
+print(f" Experiment logging: {'Enabled' if WANDB_AVAILABLE else 'Disabled'}")
+print(f" Visualization tools: {sum(1 for status in visualization_status.values() if 'Available' in status)}/{len(visualization_status)} loaded")
 print("=" * 50)
 
 # | ## 2. Enhanced Configuration for Data-Scarce Training
@@ -222,13 +222,13 @@ class Config:
 
 cfg = Config()
 
-print("⚙️ CONFIGURATION INITIALIZED")
+print(" CONFIGURATION INITIALIZED")
 print("=" * 50)
 
 #-
 # | ### Display Model Architecture Settings
 
-print("🏗️ MODEL ARCHITECTURE:")
+print(" MODEL ARCHITECTURE:")
 print(f"  • Image size: {cfg.IMG_SIZE}×{cfg.IMG_SIZE}")
 print(f"  • Patch size: {cfg.PATCH_SIZE}×{cfg.PATCH_SIZE}")
 print(f"  • Patches per image: {(cfg.IMG_SIZE // cfg.PATCH_SIZE)**2}")
@@ -242,7 +242,7 @@ print(f"  • Focal levels: {cfg.FOCAL_LEVEL}")
 #-
 # | ### Display Training Configuration
 
-print(f"\n🎯 TRAINING SETUP:")
+print(f"\n TRAINING SETUP:")
 print(f"  • Batch size: {cfg.BATCH_SIZE}")
 print(f"  • Epochs: {cfg.EPOCHS}")
 print(f"  • Learning rate: {cfg.LR}")
@@ -254,7 +254,7 @@ print(f"  • Save interval: every {cfg.SAVE_INTERVAL} epochs")
 #-
 # | ### Display Regularization Strategy
 
-print(f"\n🛡️ REGULARIZATION STRATEGY:")
+print(f"\n REGULARIZATION STRATEGY:")
 print(f"  • Dropout rate: {cfg.DROPOUT_RATE}")
 print(f"  • Label smoothing: {cfg.LABEL_SMOOTHING}")
 print(f"  • MixUp alpha: {cfg.MIXUP_ALPHA}")
@@ -265,7 +265,7 @@ if cfg.PROGRESSIVE_RESIZE:
 #-
 # | ### Display Transfer Learning Setup
 
-print(f"\n📚 TRANSFER LEARNING:")
+print(f"\n TRANSFER LEARNING:")
 print(f"  • Pre-trained weights: {'Enabled' if cfg.USE_PRETRAINED else 'Disabled'}")
 print(f"  • Warmup epochs: {cfg.WARMUP_EPOCHS}")
 print(f"  • Freeze epochs: {cfg.FREEZE_BACKBONE_EPOCHS}")
@@ -273,7 +273,7 @@ print(f"  • Freeze epochs: {cfg.FREEZE_BACKBONE_EPOCHS}")
 #-
 # | ### Display System Configuration
 
-print(f"\n💻 SYSTEM SETUP:")
+print(f"\n SYSTEM SETUP:")
 print(f"  • Device: {cfg.DEVICE}")
 print(f"  • Experiment tracking: {'W&B Enabled' if cfg.USE_WANDB else 'Local only'}")
 print(f"  • Random seed: {cfg.SEED}")
@@ -284,7 +284,7 @@ print(f"  • Debug mode: {'ON' if cfg.DEBUG_MODE else 'OFF'}")
 
 patches = (cfg.IMG_SIZE // cfg.PATCH_SIZE) ** 2
 estimated_memory = cfg.BATCH_SIZE * patches * cfg.EMBED_DIM * 4 / (1024**2)
-print(f"\n📊 ESTIMATED MEMORY:")
+print(f"\n ESTIMATED MEMORY:")
 print(f"  • Per-batch feature memory: ~{estimated_memory:.1f} MB")
 print(f"  • Model parameters: ~{(cfg.EMBED_DIM * cfg.EMBED_DIM * (cfg.DEPTH_CROSS + cfg.DEPTH_FOCAL) * 4) / (1024**2):.1f} MB")
 
@@ -478,11 +478,11 @@ focus_generator = SyntheticFocusGenerator(
     quality_threshold=0.1
 )
 
-print("🎭 SYNTHETIC FOCUS GENERATOR INITIALIZED")
+print(" SYNTHETIC FOCUS GENERATOR INITIALIZED")
 print("=" * 50)
-print(f"📊 Blur range: {focus_generator.blur_range}")
-print(f"🎯 Depth complexity: {focus_generator.depth_complexity}")
-print(f"✨ Quality threshold: {focus_generator.quality_threshold}")
+print(f" Blur range: {focus_generator.blur_range}")
+print(f" Depth complexity: {focus_generator.depth_complexity}")
+print(f" Quality threshold: {focus_generator.quality_threshold}")
 
 #-
 # | ### Test Depth Map Generation
@@ -490,7 +490,7 @@ print(f"✨ Quality threshold: {focus_generator.quality_threshold}")
 test_height, test_width = 224, 224
 test_depth_map = focus_generator.create_depth_map(test_height, test_width, complexity='medium')
 
-print(f"\n🗺️ DEPTH MAP GENERATION TEST:")
+print(f"\n DEPTH MAP GENERATION TEST:")
 print(f"  • Generated depth map shape: {test_depth_map.shape}")
 print(f"  • Depth range: [{test_depth_map.min():.3f}, {test_depth_map.max():.3f}]")
 print(f"  • Mean depth: {test_depth_map.mean():.3f}")
@@ -508,11 +508,11 @@ for complexity in ['simple', 'medium', 'complex']:
         'range': depth_map.max() - depth_map.min()
     }
 
-print(f"\n🔍 COMPLEXITY COMPARISON:")
+print(f"\n COMPLEXITY COMPARISON:")
 for complexity, stats in complexity_stats.items():
     print(f"  • {complexity.capitalize()}: {stats['unique_values']} unique, σ={stats['std']:.3f}, range={stats['range']:.3f}")
 
-print("✅ Synthetic focus generator ready for data augmentation")
+print(" Synthetic focus generator ready for data augmentation")
 print("=" * 50)
 
 # | ## 4. Advanced Dataset Augmentation Pipeline
@@ -713,22 +713,22 @@ test_augmentation = FocusAwareAugmentation(
     augment_strength='heavy'
 )
 
-print("🎨 FOCUS-AWARE AUGMENTATION INITIALIZED")
+print(" FOCUS-AWARE AUGMENTATION INITIALIZED")
 print("=" * 50)
-print(f"🖼️ Target image size: {test_augmentation.img_size}×{test_augmentation.img_size}")
-print(f"🎯 Training mode: {test_augmentation.is_training}")
-print(f"💪 Augmentation strength: {test_augmentation.strength}")
-print(f"🔄 Focus preservation ratio: {test_augmentation.preserve_ratio}")
+print(f" Target image size: {test_augmentation.img_size}×{test_augmentation.img_size}")
+print(f" Training mode: {test_augmentation.is_training}")
+print(f" Augmentation strength: {test_augmentation.strength}")
+print(f" Focus preservation ratio: {test_augmentation.preserve_ratio}")
 
 #-
 # | ### Display Augmentation Parameters
 
-print(f"\n⚙️ AUGMENTATION PARAMETERS:")
-print(f"  📊 Geometric:")
+print(f"\n AUGMENTATION PARAMETERS:")
+print(f"   Geometric:")
 for param, value in test_augmentation.geometric_params.items():
     print(f"    • {param}: {value}")
 
-print(f"  🎨 Photometric:")
+print(f"   Photometric:")
 for param, value in test_augmentation.photometric_params.items():
     print(f"    • {param}: {value}")
 
@@ -743,9 +743,9 @@ for i in range(5):
     except:
         pass
 
-print(f"\n✅ Augmentation pipeline ready")
-print(f"🔧 Support for {len(test_augmentation.geometric_params)} geometric transformations")
-print(f"🎨 Support for {len(test_augmentation.photometric_params)} photometric adjustments")
+print(f"\n Augmentation pipeline ready")
+print(f" Support for {len(test_augmentation.geometric_params)} geometric transformations")
+print(f" Support for {len(test_augmentation.photometric_params)} photometric adjustments")
 print("=" * 50)
 
 # | ## 5. Enhanced Dataset with Massive Synthetic Data Generation
@@ -1001,15 +1001,15 @@ def create_enhanced_dataloaders(root_dir, batch_size=4, num_workers=4,
                                synthetic_multiplier=100, augment_strength='heavy'):
     """Create enhanced train and validation data loaders with detailed progress reporting"""
 
-    print("🔄 CREATING ENHANCED DATA LOADERS")
+    print(" CREATING ENHANCED DATA LOADERS")
     print("=" * 50)
-    print(f"📁 Root directory: {root_dir}")
-    print(f"📦 Batch size: {batch_size}")
-    print(f"⚡ Workers: {num_workers}")
-    print(f"🔢 Synthetic multiplier: {synthetic_multiplier}x")
-    print(f"💪 Augmentation strength: {augment_strength}")
+    print(f" Root directory: {root_dir}")
+    print(f" Batch size: {batch_size}")
+    print(f" Workers: {num_workers}")
+    print(f" Synthetic multiplier: {synthetic_multiplier}x")
+    print(f" Augmentation strength: {augment_strength}")
 
-    print(f"\n🏋️ Creating training dataset...")
+    print(f"\n Creating training dataset...")
     train_dataset = EnhancedLytroDataset(
         root_dir=root_dir,
         transform=None,
@@ -1019,9 +1019,9 @@ def create_enhanced_dataloaders(root_dir, batch_size=4, num_workers=4,
         augment_strength=augment_strength,
         cache_synthetic=True
     )
-    print(f"✅ Training dataset created: {len(train_dataset)} samples")
+    print(f" Training dataset created: {len(train_dataset)} samples")
 
-    print(f"\n🎯 Creating validation dataset...")
+    print(f"\n Creating validation dataset...")
     val_dataset = EnhancedLytroDataset(
         root_dir=root_dir,
         transform=FocusAwareAugmentation(
@@ -1035,10 +1035,10 @@ def create_enhanced_dataloaders(root_dir, batch_size=4, num_workers=4,
         augment_strength='light',
         cache_synthetic=True
     )
-    print(f"✅ Validation dataset created: {len(val_dataset)} samples")
+    print(f" Validation dataset created: {len(val_dataset)} samples")
 
     actual_workers = min(num_workers, os.cpu_count())
-    print(f"\n🔧 Creating data loaders...")
+    print(f"\n Creating data loaders...")
     print(f"  • Training workers: {actual_workers}")
     print(f"  • Pin memory: {torch.cuda.is_available()}")
     print(f"  • Persistent workers: {num_workers > 0}")
@@ -1063,7 +1063,7 @@ def create_enhanced_dataloaders(root_dir, batch_size=4, num_workers=4,
         persistent_workers=num_workers > 0
     )
 
-    print(f"\n📊 DATA LOADER SUMMARY:")
+    print(f"\n DATA LOADER SUMMARY:")
     print(f"  • Training batches: {len(train_loader)}")
     print(f"  • Validation batches: {len(val_loader)}")
     print(f"  • Total training samples: {len(train_dataset)}")
@@ -1076,7 +1076,7 @@ def create_enhanced_dataloaders(root_dir, batch_size=4, num_workers=4,
 #-
 # | ### Create Enhanced Data Loaders
 
-print("📦 INITIALIZING DATA LOADERS")
+print(" INITIALIZING DATA LOADERS")
 print("=" * 60)
 
 try:
@@ -1088,10 +1088,10 @@ try:
         augment_strength='heavy'
     )
 
-    print(f"\n🎉 SUCCESS! Data loaders created successfully")
-    print(f"📈 Training: {len(train_loader.dataset)} samples in {len(train_loader)} batches")
-    print(f"🎯 Validation: {len(val_loader.dataset)} samples in {len(val_loader)} batches")
-    print(f"🔢 Expansion ratio: {len(train_loader.dataset) / 24:.1f}x (from ~24 original images)")
+    print(f"\n SUCCESS! Data loaders created successfully")
+    print(f" Training: {len(train_loader.dataset)} samples in {len(train_loader)} batches")
+    print(f" Validation: {len(val_loader.dataset)} samples in {len(val_loader)} batches")
+    print(f" Expansion ratio: {len(train_loader.dataset) / 24:.1f}x (from ~24 original images)")
     DATALOADERS_READY = True
 
 except Exception as e:
@@ -1152,16 +1152,16 @@ except Exception as e:
 #-
 # | ### Test Batch Loading
 
-print("🧪 TESTING DATA LOADERS")
+print(" TESTING DATA LOADERS")
 print("=" * 50)
 
 try:
-    print("🔄 Loading sample batch...")
+    print(" Loading sample batch...")
     sample_batch = next(iter(train_loader))
     near_batch, far_batch = sample_batch
 
-    print(f"✅ Batch loaded successfully!")
-    print(f"📊 BATCH DETAILS:")
+    print(f" Batch loaded successfully!")
+    print(f" BATCH DETAILS:")
     print(f"  • Near batch shape: {near_batch.shape}")
     print(f"  • Far batch shape: {far_batch.shape}")
     print(f"  • Data type: {near_batch.dtype}")
@@ -1175,7 +1175,7 @@ try:
     SAMPLE_LOADED = True
 
 except Exception as e:
-    print(f"❌ Error loading sample batch: {e}")
+    print(f" Error loading sample batch: {e}")
     SAMPLE_LOADED = False
 
 #-
@@ -1183,30 +1183,30 @@ except Exception as e:
 
 try:
     if SAMPLE_LOADED:
-        print(f"\n🔄 Testing batch iteration...")
+        print(f"\n Testing batch iteration...")
         batch_count = 0
         for i, (near, far) in enumerate(train_loader):
             batch_count += 1
             if i >= 2:
                 break
-        print(f"✅ Successfully loaded {batch_count} batches")
+        print(f" Successfully loaded {batch_count} batches")
 except Exception as e:
-    print(f"❌ Error during batch iteration: {e}")
+    print(f" Error during batch iteration: {e}")
 
 #-
 # | ### Test Individual Sample Access
 
-print(f"\n🔍 TESTING INDIVIDUAL SAMPLE ACCESS:")
+print(f"\n TESTING INDIVIDUAL SAMPLE ACCESS:")
 try:
     if len(train_loader.dataset) > 0:
         sample_near, sample_far = train_loader.dataset[0]
-        print(f"✅ Individual sample access successful")
+        print(f" Individual sample access successful")
         print(f"  • Sample shapes: {sample_near.shape}, {sample_far.shape}")
         print(f"  • Sample range: [{sample_near.min():.3f}, {sample_near.max():.3f}]")
     else:
-        print("⚠️ Dataset is empty")
+        print(" Dataset is empty")
 except Exception as e:
-    print(f"❌ Error accessing individual sample: {e}")
+    print(f" Error accessing individual sample: {e}")
 
 print("=" * 50)
 
@@ -1243,17 +1243,17 @@ except Exception as e:
 
 # | ## 7. Comprehensive Visualization and Analysis Pipeline
 
-print("🎯 COMPREHENSIVE ANALYSIS MODE: Visualizations & Dimension Verification")
+print(" COMPREHENSIVE ANALYSIS MODE: Visualizations & Dimension Verification")
 print("=" * 70)
 
 # -
 
 def visualize_dataset_statistics():
-    print("📊 DATASET STATISTICS & VISUALIZATION")
+    print(" DATASET STATISTICS & VISUALIZATION")
     print("-" * 50)
 
     fig, axes = plt.subplots(2, 3, figsize=(18, 12))
-    fig.suptitle('📈 Enhanced Dataset Analysis & Statistics', fontsize=16, fontweight='bold')
+    fig.suptitle(' Enhanced Dataset Analysis & Statistics', fontsize=16, fontweight='bold')
 
     ax = axes[0, 0]
     original_size = len([p for p in train_loader.dataset.all_pairs if p['type'] == 'original'])
@@ -1322,7 +1322,7 @@ def visualize_dataset_statistics():
     return original_size, synthetic_size, sample_near.shape
 
 def verify_patch_dimensions():
-    print("\n🔍 PATCH EMBEDDING DIMENSION VERIFICATION")
+    print("\n PATCH EMBEDDING DIMENSION VERIFICATION")
     print("-" * 50)
 
     img_size, patch_size = cfg.IMG_SIZE, cfg.PATCH_SIZE
@@ -1336,7 +1336,7 @@ def verify_patch_dimensions():
         ["Patches per dimension", f"{expected_h_w}", f"{img_size}/{patch_size}"],
         ["Total Patches (N)", f"{expected_patches}", f"{expected_h_w}²"],
         ["√N verification", f"{expected_patches**0.5}", "Should equal patches per dimension"],
-        ["Perfect square?", f"{'✅ Yes' if expected_patches**0.5 == expected_h_w else '❌ No'}", "Critical for reshape operations"]
+        ["Perfect square?", f"{' Yes' if expected_patches**0.5 == expected_h_w else ' No'}", "Critical for reshape operations"]
     ]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
@@ -1349,7 +1349,7 @@ def verify_patch_dimensions():
 
     table[(6, 1)].set_facecolor('#90EE90' if expected_patches**0.5 == expected_h_w else '#FFB6C1')
 
-    ax1.set_title('📐 Patch Dimension Verification Table', fontweight='bold', pad=20)
+    ax1.set_title(' Patch Dimension Verification Table', fontweight='bold', pad=20)
     ax1.axis('off')
 
     ax2.set_xlim(0, expected_h_w)
@@ -1366,7 +1366,7 @@ def verify_patch_dimensions():
                     ha='center', va='center', fontsize=8)
             patch_num += 1
 
-    ax2.set_title(f'🗂️ Patch Grid Visualization\n{expected_h_w}x{expected_h_w} = {expected_patches} patches', fontweight='bold')
+    ax2.set_title(f' Patch Grid Visualization\n{expected_h_w}x{expected_h_w} = {expected_patches} patches', fontweight='bold')
     ax2.set_aspect('equal')
     ax2.invert_yaxis()
 
@@ -1439,7 +1439,7 @@ class TransferPatchEmbed(nn.Module):
 #-
 # | ### Create Patch Embedding Component
 
-print("🧪 TESTING TRANSFER PATCH EMBEDDING")
+print(" TESTING TRANSFER PATCH EMBEDDING")
 print("=" * 50)
 
 try:
@@ -1451,8 +1451,8 @@ try:
         use_pretrained=False
     )
 
-    print(f"✅ Patch embedding created successfully")
-    print(f"📊 COMPONENT DETAILS:")
+    print(f" Patch embedding created successfully")
+    print(f" COMPONENT DETAILS:")
     print(f"  • Input image size: {cfg.IMG_SIZE}×{cfg.IMG_SIZE}")
     print(f"  • Patch size: {cfg.PATCH_SIZE}×{cfg.PATCH_SIZE}")
     print(f"  • Grid size: {patch_embed.grid_size}×{patch_embed.grid_size}")
@@ -1463,17 +1463,17 @@ try:
     with torch.no_grad():
         output = patch_embed(test_input)
 
-    print(f"\n🔄 FORWARD PASS TEST:")
+    print(f"\n FORWARD PASS TEST:")
     print(f"  • Input shape: {test_input.shape}")
     print(f"  • Output shape: {output.shape}")
     print(f"  • Expected shape: [2, {patch_embed.grid_size**2}, {cfg.EMBED_DIM}]")
-    print(f"  • Shape match: {'✅' if output.shape == (2, patch_embed.grid_size**2, cfg.EMBED_DIM) else '❌'}")
+    print(f"  • Shape match: {'' if output.shape == (2, patch_embed.grid_size**2, cfg.EMBED_DIM) else ''}")
     print(f"  • Output range: [{output.min():.3f}, {output.max():.3f}]")
     print(f"  • Output std: {output.std():.3f}")
 
     total_params = sum(p.numel() for p in patch_embed.parameters())
     trainable_params = sum(p.numel() for p in patch_embed.parameters() if p.requires_grad)
-    print(f"\n📈 PARAMETERS:")
+    print(f"\n PARAMETERS:")
     print(f"  • Total parameters: {total_params:,}")
     print(f"  • Trainable parameters: {trainable_params:,}")
     print(f"  • Memory size: ~{total_params * 4 / 1024**2:.1f} MB")
@@ -1481,7 +1481,7 @@ try:
     PATCH_EMBED_TEST = True
 
 except Exception as e:
-    print(f"❌ Error testing patch embedding: {e}")
+    print(f" Error testing patch embedding: {e}")
     PATCH_EMBED_TEST = False
 
 print("=" * 50)
@@ -1800,7 +1800,7 @@ class FocalCrossViTHybrid(nn.Module):
 
     def debug_forward_pass(self, x_near, x_far, verbose=True):
         if verbose:
-            print(f"\n🔍 DEBUG FORWARD PASS")
+            print(f"\n DEBUG FORWARD PASS")
             print(f"Input shapes - Near: {x_near.shape}, Far: {x_far.shape}")
 
         B = x_near.shape[0]
@@ -1847,7 +1847,7 @@ class FocalCrossViTHybrid(nn.Module):
                 if verbose and i == 0:
                     print(f"After Focal block {i}: {fused_features.shape}")
             except Exception as e:
-                print(f"❌ ERROR in Focal block {i}: {e}")
+                print(f" ERROR in Focal block {i}: {e}")
                 print(f"   Input shape was: {fused_features.shape}")
                 raise e
 
@@ -1859,7 +1859,7 @@ class FocalCrossViTHybrid(nn.Module):
             if verbose:
                 print(f"After decoder - Predictions: {patch_predictions.shape}")
         except Exception as e:
-            print(f"❌ ERROR in decoder: {e}")
+            print(f" ERROR in decoder: {e}")
             print(f"   Input shape was: {fused_features.shape}")
             raise e
 
@@ -1876,7 +1876,7 @@ class FocalCrossViTHybrid(nn.Module):
             if verbose:
                 print(f"After first reshape: {patch_predictions.shape}")
         except Exception as e:
-            print(f"❌ ERROR in patch reshape: {e}")
+            print(f" ERROR in patch reshape: {e}")
             print(f"   Trying to reshape {patch_predictions.shape} to [{B}, {H_patches}, {W_patches}, {patch_size}, {patch_size}, 3]")
             raise e
 
@@ -1953,7 +1953,7 @@ class FocalCrossViTHybrid(nn.Module):
 # | Let's test creating the model and each component individually.
 
 def visualize_model_architecture():
-    print("\n🏗️ MODEL ARCHITECTURE ANALYSIS")
+    print("\n MODEL ARCHITECTURE ANALYSIS")
     print("-" * 50)
 
     try:
@@ -1967,7 +1967,7 @@ def visualize_model_architecture():
         trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
         fig, axes = plt.subplots(2, 2, figsize=(16, 12))
-        fig.suptitle('🔍 Model Architecture Analysis', fontsize=16, fontweight='bold')
+        fig.suptitle(' Model Architecture Analysis', fontsize=16, fontweight='bold')
 
         ax = axes[0, 0]
         component_params = {}
@@ -2044,7 +2044,7 @@ def visualize_model_architecture():
         plt.tight_layout()
         plt.show()
 
-        print(f"✅ Model created successfully")
+        print(f" Model created successfully")
         print(f"   Device: {next(model.parameters()).device}")
         print(f"   Total parameters: {total_params:,}")
         print(f"   Trainable parameters: {trainable_params:,}")
@@ -2053,13 +2053,13 @@ def visualize_model_architecture():
         return model
 
     except Exception as e:
-        print(f"❌ Error in model analysis: {e}")
+        print(f" Error in model analysis: {e}")
         import traceback
         traceback.print_exc()
         return None
 
 def test_model_forward_with_visualization():
-    print("\n🔍 FORWARD PASS TESTING WITH VISUALIZATION")
+    print("\n FORWARD PASS TESTING WITH VISUALIZATION")
     print("-" * 50)
 
     try:
@@ -2076,7 +2076,7 @@ def test_model_forward_with_visualization():
 
         with torch.no_grad():
             output = model(test_near, test_far)
-            print(f"✅ Forward pass successful!")
+            print(f" Forward pass successful!")
             print(f"Output shape: {output.shape}")
 
             fig, axes = plt.subplots(1, 3, figsize=(15, 5))
@@ -2099,7 +2099,7 @@ def test_model_forward_with_visualization():
             return model, True
 
     except Exception as e:
-        print(f"❌ Forward pass failed: {e}")
+        print(f" Forward pass failed: {e}")
         import traceback
         traceback.print_exc()
         return None, False
@@ -2117,12 +2117,12 @@ test_model, forward_success = test_model_forward_with_visualization()
 #-
 # | ### Display Model Analysis Summary
 
-print(f"\n✅ Model Analysis Complete:")
-print(f"   Architecture visualization: {'✅ Success' if test_model else '❌ Failed'}")
-print(f"   Forward pass test: {'✅ Success' if forward_success else '❌ Failed'}")
+print(f"\n Model Analysis Complete:")
+print(f"   Architecture visualization: {' Success' if test_model else ' Failed'}")
+print(f"   Forward pass test: {' Success' if forward_success else ' Failed'}")
 
 def test_focal_modulation_isolated():
-    print(f"\n🧪 ISOLATED FOCAL MODULATION TEST")
+    print(f"\n ISOLATED FOCAL MODULATION TEST")
     print(f"="*50)
 
     test_configs = [
@@ -2134,7 +2134,7 @@ def test_focal_modulation_isolated():
     ]
 
     for config in test_configs:
-        print(f"\n🧮 Testing: {config['name']}")
+        print(f"\n Testing: {config['name']}")
         try:
             x = torch.randn(config["batch"], config["patches"], config["dim"])
             print(f"  Input: {x.shape}")
@@ -2148,13 +2148,13 @@ def test_focal_modulation_isolated():
 
             with torch.no_grad():
                 output = focal_mod(x)
-                print(f"  ✅ Success! Output: {output.shape}")
+                print(f"   Success! Output: {output.shape}")
 
         except Exception as e:
-            print(f"  ❌ Failed: {str(e)}")
+            print(f"   Failed: {str(e)}")
 
             if "shape" in str(e) and "invalid" in str(e):
-                print(f"  🔍 Detailed analysis for this failure:")
+                print(f"   Detailed analysis for this failure:")
                 try:
                     focal_mod = FocalModulation(dim=config["dim"], focal_window=7, focal_level=2, focal_factor=2)
                     pass
@@ -2164,14 +2164,14 @@ def test_focal_modulation_isolated():
 # -
 
 def analyze_patch_embedding_compatibility():
-    print(f"\n🔍 PATCH EMBEDDING COMPATIBILITY ANALYSIS")
+    print(f"\n PATCH EMBEDDING COMPATIBILITY ANALYSIS")
     print(f"="*55)
 
     img_size = 224
     patch_size = 16
     expected_patches = (img_size // patch_size) ** 2
 
-    print(f"📐 Model Configuration:")
+    print(f" Model Configuration:")
     print(f"  Image size: {img_size}x{img_size}")
     print(f"  Patch size: {patch_size}x{patch_size}")
     print(f"  Expected patches: {expected_patches}")
@@ -2186,7 +2186,7 @@ def analyze_patch_embedding_compatibility():
         )
 
         test_img = torch.randn(4, 3, img_size, img_size)
-        print(f"\n🧪 Testing patch embedding:")
+        print(f"\n Testing patch embedding:")
         print(f"  Input image shape: {test_img.shape}")
 
         with torch.no_grad():
@@ -2197,33 +2197,33 @@ def analyze_patch_embedding_compatibility():
             H = W = int(N**0.5)
             print(f"  B={B}, N={N}, C={C}")
             print(f"  Calculated H=W: {H}")
-            print(f"  H*W = {H*W} ({'✅' if H*W == N else '❌'})")
+            print(f"  H*W = {H*W} ({'' if H*W == N else ''})")
 
             if H*W == N:
-                print(f"  ✅ Patch embedding is compatible with FocalModulation")
+                print(f"   Patch embedding is compatible with FocalModulation")
 
                 focal_mod = FocalModulation(dim=C, focal_window=7, focal_level=2)
                 try:
                     output = focal_mod(patches)
-                    print(f"  ✅ FocalModulation test passed: {output.shape}")
+                    print(f"   FocalModulation test passed: {output.shape}")
                 except Exception as e:
-                    print(f"  ❌ FocalModulation failed: {str(e)}")
+                    print(f"   FocalModulation failed: {str(e)}")
                     return patches, focal_mod
             else:
-                print(f"  ❌ Patch embedding creates incompatible tensor shape")
+                print(f"   Patch embedding creates incompatible tensor shape")
 
     except Exception as e:
-        print(f"❌ Patch embedding test failed: {str(e)}")
+        print(f" Patch embedding test failed: {str(e)}")
 
     return None, None
 
 #-
 def test_complete_model_forward_with_debugging():
-    print(f"\n🚀 COMPLETE MODEL FORWARD PASS DEBUG")
+    print(f"\n COMPLETE MODEL FORWARD PASS DEBUG")
     print(f"="*50)
 
     try:
-        print(f"🏗️ Creating model...")
+        print(f" Creating model...")
         model = FocalCrossViTHybrid(
             img_size=224,
             patch_size=16,
@@ -2232,9 +2232,9 @@ def test_complete_model_forward_with_debugging():
             depth_cross=4,
             depth_focal=6
         )
-        print(f"  ✅ Model created successfully")
+        print(f"   Model created successfully")
 
-        print(f"\n🎯 Creating test inputs...")
+        print(f"\n Creating test inputs...")
         batch_size = 2
         test_near = torch.randn(batch_size, 3, 224, 224)
         test_far = torch.randn(batch_size, 3, 224, 224)
@@ -2242,19 +2242,19 @@ def test_complete_model_forward_with_debugging():
         print(f"  Far input: {test_far.shape}")
 
         with torch.no_grad():
-            print(f"\n🔍 Step 1: Patch Embedding")
+            print(f"\n Step 1: Patch Embedding")
             near_patches = model.patch_embed_near(test_near)
             far_patches = model.patch_embed_far(test_far)
             print(f"  Near patches: {near_patches.shape}")
             print(f"  Far patches: {far_patches.shape}")
 
-            print(f"\n🔍 Step 2: Adding positional embeddings")
+            print(f"\n Step 2: Adding positional embeddings")
             near_tokens = near_patches + model.pos_embed
             far_tokens = far_patches + model.pos_embed
             print(f"  Near tokens: {near_tokens.shape}")
             print(f"  Far tokens: {far_tokens.shape}")
 
-            print(f"\n🔍 Step 3: Cross-attention blocks (this might fail)")
+            print(f"\n Step 3: Cross-attention blocks (this might fail)")
             near_cross = near_tokens
             far_cross = far_tokens
 
@@ -2263,12 +2263,12 @@ def test_complete_model_forward_with_debugging():
                 try:
                     near_cross = cross_block(near_cross, far_cross)
                     far_cross = cross_block(far_cross, near_cross)
-                    print(f"    ✅ Near: {near_cross.shape}, Far: {far_cross.shape}")
+                    print(f"     Near: {near_cross.shape}, Far: {far_cross.shape}")
                 except Exception as e:
-                    print(f"    ❌ Failed at cross block {i+1}: {str(e)}")
+                    print(f"     Failed at cross block {i+1}: {str(e)}")
                     return model, test_near, test_far, near_cross, far_cross, i
 
-            print(f"\n🔍 Step 4: Focal transformer blocks (CRITICAL - likely failure point)")
+            print(f"\n Step 4: Focal transformer blocks (CRITICAL - likely failure point)")
             near_focal = near_cross
             far_focal = far_cross
 
@@ -2276,12 +2276,12 @@ def test_complete_model_forward_with_debugging():
                 print(f"  Focal block {i+1}...")
                 try:
                     near_focal = focal_block(near_focal)
-                    print(f"    ✅ Near focal: {near_focal.shape}")
+                    print(f"     Near focal: {near_focal.shape}")
                 except Exception as e:
-                    print(f"    ❌ FAILED at near focal block {i+1}: {str(e)}")
-                    print(f"    🔍 This is likely our error location!")
+                    print(f"     FAILED at near focal block {i+1}: {str(e)}")
+                    print(f"     This is likely our error location!")
 
-                    print(f"\n🚨 DETAILED DEBUGGING FOR FOCAL BLOCK {i+1}:")
+                    print(f"\n DETAILED DEBUGGING FOR FOCAL BLOCK {i+1}:")
                     try:
                         focal_attn = focal_block.attn
                         print(f"    FocalModulation config:")
@@ -2299,73 +2299,73 @@ def test_complete_model_forward_with_debugging():
 
                 try:
                     far_focal = focal_block(far_focal)
-                    print(f"    ✅ Far focal: {far_focal.shape}")
+                    print(f"     Far focal: {far_focal.shape}")
                 except Exception as e:
-                    print(f"    ❌ FAILED at far focal block {i+1}: {str(e)}")
+                    print(f"     FAILED at far focal block {i+1}: {str(e)}")
                     return model, test_near, test_far, near_focal, far_focal, i
 
-            print(f"\n🔍 Step 5: Feature fusion and decoder")
+            print(f"\n Step 5: Feature fusion and decoder")
             fused = (near_focal + far_focal) / 2
             print(f"  Fused features: {fused.shape}")
-            print(f"  ✅ Dimension check: Expected 768, Got {fused.shape[-1]}")
+            print(f"   Dimension check: Expected 768, Got {fused.shape[-1]}")
 
             try:
                 output = model.decoder(fused)
-                print(f"  ✅ Final output: {output.shape}")
+                print(f"   Final output: {output.shape}")
                 return model, test_near, test_far, output, None, -1
             except Exception as e:
-                print(f"  ❌ Decoder failed: {str(e)}")
+                print(f"   Decoder failed: {str(e)}")
                 return model, test_near, test_far, fused, None, -2
 
     except Exception as e:
-        print(f"❌ Model creation or early stage failed: {str(e)}")
+        print(f" Model creation or early stage failed: {str(e)}")
         return None, None, None, None, None, -3
 
 results = test_complete_model_forward_with_debugging()
 model, test_near, test_far, failed_tensor, success_tensor, failure_stage = results
 
-print(f"\n📊 TEST RESULTS SUMMARY:")
+print(f"\n TEST RESULTS SUMMARY:")
 print(f"  Failure stage: {failure_stage}")
 if failure_stage >= 0:
     print(f"  Failed at focal block: {failure_stage + 1}")
 elif failure_stage == -1:
-    print(f"  ✅ Complete success!")
+    print(f"   Complete success!")
 elif failure_stage == -2:
     print(f"  Failed at decoder stage")
 else:
     print(f"  Failed at model creation or early stage")
 
 def create_dimension_fix_suggestions():
-    print(f"\n🔧 SUGGESTED FIXES FOR TENSOR DIMENSION MISMATCH")
+    print(f"\n SUGGESTED FIXES FOR TENSOR DIMENSION MISMATCH")
     print(f"="*55)
 
-    print(f"🎯 Based on the debugging analysis, here are potential fixes:\n")
+    print(f" Based on the debugging analysis, here are potential fixes:\n")
 
-    print(f"📋 Fix Option 1: Verify Patch Count")
+    print(f" Fix Option 1: Verify Patch Count")
     print(f"   - Check if image_size/patch_size creates perfect square")
-    print(f"   - Standard: 224/16 = 14, so 14*14 = 196 patches ✅")
+    print(f"   - Standard: 224/16 = 14, so 14*14 = 196 patches ")
     print(f"   - If using different sizes, ensure they create perfect squares")
 
-    print(f"\n📋 Fix Option 2: Modify FocalModulation Reshape Logic")
+    print(f"\n Fix Option 2: Modify FocalModulation Reshape Logic")
     print(f"   - Add dynamic H/W calculation based on actual tensor size")
     print(f"   - Use sqrt of N and handle non-perfect squares")
 
-    print(f"\n📋 Fix Option 3: Fix Linear Projection Dimensions")
+    print(f"\n Fix Option 3: Fix Linear Projection Dimensions")
     print(f"   - The f(x) linear layer might be creating wrong output size")
     print(f"   - Check if 2*dim + 1 is correct for our use case")
 
-    print(f"\n📋 Fix Option 4: Add Tensor Validation")
+    print(f"\n Fix Option 4: Add Tensor Validation")
     print(f"   - Add checks before reshape operations")
     print(f"   - Graceful fallback when dimensions don't match")
 
-    print(f"\n🚨 NEXT STEPS:")
+    print(f"\n NEXT STEPS:")
     print(f"   1. Run the above cell and report results")
     print(f"   2. Tell me which fix option you'd like to try first")
     print(f"   3. I'll implement the fix with more debugging")
 
 #-
 def diagnose_tensor_mismatch_patterns():
-    print(f"\n🔍 TENSOR MISMATCH PATTERN ANALYSIS")
+    print(f"\n TENSOR MISMATCH PATTERN ANALYSIS")
     print(f"="*50)
 
     configs = [
@@ -2384,18 +2384,18 @@ def diagnose_tensor_mismatch_patterns():
         total_patches = patches_per_dim ** 2
         is_perfect_square = int(total_patches ** 0.5) ** 2 == total_patches
 
-        print(f"\n📊 {name}:")
+        print(f"\n {name}:")
         print(f"   Image: {img_size}x{img_size}")
         print(f"   Patch: {patch_size}x{patch_size}")
         print(f"   Patches per dim: {patches_per_dim}")
         print(f"   Total patches: {total_patches}")
-        print(f"   Perfect square: {'✅' if is_perfect_square else '❌'}")
+        print(f"   Perfect square: {'' if is_perfect_square else ''}")
         print(f"   Sqrt check: {total_patches**0.5} → {int(total_patches**0.5)}")
 
 diagnose_tensor_mismatch_patterns()
 
 def create_safe_focal_modulation():
-    print(f"\n🛡️ CREATING SAFE FOCAL MODULATION")
+    print(f"\n CREATING SAFE FOCAL MODULATION")
     print(f"="*40)
 
     class SafeFocalModulation(nn.Module):
@@ -2428,16 +2428,16 @@ def create_safe_focal_modulation():
             B, N, C = x.shape
 
             if debug:
-                print(f"🔍 SafeFocalModulation Debug:")
+                print(f" SafeFocalModulation Debug:")
                 print(f"  Input: B={B}, N={N}, C={C}")
 
             sqrt_N = N ** 0.5
             if sqrt_N != int(sqrt_N):
-                print(f"⚠️ Warning: N={N} is not a perfect square (√N = {sqrt_N})")
+                print(f" Warning: N={N} is not a perfect square (√N = {sqrt_N})")
                 H = W = int(sqrt_N)
                 if H * W != N:
-                    print(f"❌ Cannot reshape {N} patches into square grid")
-                    print(f"🔄 Using identity transformation as fallback")
+                    print(f" Cannot reshape {N} patches into square grid")
+                    print(f" Using identity transformation as fallback")
                     return self.norm(self.proj(self.proj_drop(x)))
             else:
                 H = W = int(sqrt_N)
@@ -2457,10 +2457,10 @@ def create_safe_focal_modulation():
             try:
                 ctx_2d = ctx.view(B, H, W, C).permute(0, 3, 1, 2).contiguous()
                 if debug:
-                    print(f"  ✅ Reshape successful: {ctx_2d.shape}")
+                    print(f"   Reshape successful: {ctx_2d.shape}")
             except RuntimeError as e:
-                print(f"❌ Reshape failed: {str(e)}")
-                print(f"🔄 Using identity transformation as fallback")
+                print(f" Reshape failed: {str(e)}")
+                print(f" Using identity transformation as fallback")
                 return self.norm(self.proj(self.proj_drop(q)))
 
             ctx_all = []
@@ -2471,14 +2471,14 @@ def create_safe_focal_modulation():
                     if debug:
                         print(f"  Focal level {level}: {ctx_level.shape}")
                 except Exception as e:
-                    print(f"⚠️ Focal level {level} failed: {str(e)}")
+                    print(f" Focal level {level} failed: {str(e)}")
                     continue
 
             if len(ctx_all) > 0:
                 ctx_all = torch.stack(ctx_all, dim=0).mean(dim=0)
             else:
                 ctx_all = ctx_2d
-                print(f"⚠️ No focal layers succeeded, using original context")
+                print(f" No focal layers succeeded, using original context")
 
             ctx_all = self.h(ctx_all)
             ctx_all = ctx_all.view(B, C, -1).permute(0, 2, 1).contiguous()
@@ -2490,13 +2490,13 @@ def create_safe_focal_modulation():
 
             return self.norm(x)
 
-    print(f"✅ SafeFocalModulation class created")
+    print(f" SafeFocalModulation class created")
     return SafeFocalModulation
 
 SafeFocalModulation = create_safe_focal_modulation()
 
 def test_safe_focal_modulation():
-    print(f"\n🧪 TESTING SAFE FOCAL MODULATION")
+    print(f"\n TESTING SAFE FOCAL MODULATION")
     print(f"="*40)
 
     test_cases = [
@@ -2507,22 +2507,22 @@ def test_safe_focal_modulation():
     ]
 
     for case in test_cases:
-        print(f"\n🎯 Testing: {case['name']}")
+        print(f"\n Testing: {case['name']}")
         try:
             x = torch.randn(case["B"], case["N"], case["C"])
             safe_focal = SafeFocalModulation(case["C"])
 
             with torch.no_grad():
                 output = safe_focal(x, debug=True)
-                print(f"  ✅ Success! Output: {output.shape}")
+                print(f"   Success! Output: {output.shape}")
 
         except Exception as e:
-            print(f"  ❌ Failed: {str(e)}")
+            print(f"   Failed: {str(e)}")
 
 test_safe_focal_modulation()
 
 def prepare_model_fixes():
-    print(f"\n🔧 PREPARED FIX STRATEGIES")
+    print(f"\n PREPARED FIX STRATEGIES")
     print(f"="*35)
 
     fixes = {
@@ -2534,9 +2534,9 @@ def prepare_model_fixes():
     }
 
     for key, description in fixes.items():
-        print(f"📋 Fix {key}: {description}")
+        print(f" Fix {key}: {description}")
 
-    print(f"\n💡 Quick Implementation Options:")
+    print(f"\n Quick Implementation Options:")
     print(f"   - Type 'A' to replace with SafeFocalModulation")
     print(f"   - Type 'B' for validation-focused approach")
     print(f"   - Type 'C' for adaptive pooling solution")
@@ -2546,10 +2546,10 @@ def prepare_model_fixes():
 prepare_model_fixes()
 
 #-
-# | **🚨 CHECKPOINT 5 - FINAL DEBUG**: Please run the above cell and report back:
+# | ** CHECKPOINT 5 - FINAL DEBUG**: Please run the above cell and report back:
 # |
 # | **1. Pattern Analysis Results:**
-# | - Which image/patch size combinations show as "Perfect square: ✅" vs "❌"?
+# | - Which image/patch size combinations show as "Perfect square: " vs ""?
 # |
 # | **2. Safe FocalModulation Test Results:**
 # | - Which test cases succeed vs fail?
@@ -2567,14 +2567,14 @@ prepare_model_fixes()
 create_dimension_fix_suggestions()
 
 #-
-# | **🚨 CHECKPOINT 4**: Please run the above cell and report back:
+# | ** CHECKPOINT 4**: Please run the above cell and report back:
 # | 1. At which stage does the model fail? (failure_stage number)
 # | 2. If it fails at focal blocks, which block number fails?
 # | 3. What's the exact error message from the focal block failure?
 # | 4. What does the detailed debugging show for tensor dimensions?
 # | 5. Which fix option (1-4) would you like me to implement first?
 # |
-# | **📝 Also report the shapes of:**
+# | ** Also report the shapes of:**
 # | - Near patches after patch embedding
 # | - Near tokens after positional embedding
 # | - Input to the failing focal block
@@ -2582,7 +2582,7 @@ create_dimension_fix_suggestions()
 patches, focal_mod = analyze_patch_embedding_compatibility()
 
 #-
-# | **🚨 CHECKPOINT 3**: Please run the above cell and report back:
+# | ** CHECKPOINT 3**: Please run the above cell and report back:
 # | 1. Does the tensor flow visualization show the reshape as SUCCESS or FAILURE?
 # | 2. What are the exact numbers shown in the "DIMENSION ANALYSIS" box?
 # | 3. Does the patch embedding compatibility test pass or fail?
@@ -2592,7 +2592,7 @@ patches, focal_mod = analyze_patch_embedding_compatibility()
 test_focal_modulation_isolated()
 
 #-
-# | **🚨 CHECKPOINT 2**: Please run the above cell and report back:
+# | ** CHECKPOINT 2**: Please run the above cell and report back:
 # | 1. Which test configurations succeed vs fail?
 # | 2. What are the exact error messages for failed configs?
 # | 3. What "Possible fixes" are suggested for dimension mismatches?
@@ -2601,8 +2601,8 @@ test_focal_modulation_isolated()
 debug_results = test_complete_model_forward_with_debugging()
 test_model, debug_near, debug_far, debug_tensor, debug_success, debug_stage = debug_results
 
-print(f"\n📊 DEBUGGING RESULTS:")
-print(f"  • Model created: {'✅ Yes' if test_model is not None else '❌ No'}")
+print(f"\n DEBUGGING RESULTS:")
+print(f"  • Model created: {' Yes' if test_model is not None else ' No'}")
 if test_model is not None:
     total_params = sum(p.numel() for p in test_model.parameters())
     print(f"  • Total parameters: {total_params:,}")
@@ -2610,7 +2610,7 @@ print(f"  • Debug stage: {debug_stage}")
 
 # -
 
-# | **🚨 CHECKPOINT 2**: Please run the above cell and report back:
+# | ** CHECKPOINT 2**: Please run the above cell and report back:
 # | 1. Does the model creation succeed?
 # | 2. How many total parameters does the model have?
 # | 3. Are there any error messages during model creation?
@@ -2621,7 +2621,7 @@ print(f"  • Debug stage: {debug_stage}")
 # | Let's test the forward pass with our debug function to see exactly where the dimension error occurs.
 
 if test_model is not None:
-    print("\n🔍 STEP 3: Testing Forward Pass with Debugging")
+    print("\n STEP 3: Testing Forward Pass with Debugging")
     print("=" * 50)
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -2637,20 +2637,20 @@ if test_model is not None:
     try:
         with torch.no_grad():
             test_output = test_model.debug_forward_pass(test_near, test_far, verbose=True)
-        print(f"\n✅ SUCCESS: Forward pass completed!")
+        print(f"\n SUCCESS: Forward pass completed!")
         print(f"Output shape: {test_output.shape}")
 
     except Exception as e:
-        print(f"\n❌ ERROR in forward pass: {e}")
+        print(f"\n ERROR in forward pass: {e}")
         print("This is where we need to focus our debugging!")
         import traceback
         traceback.print_exc()
 else:
-    print("⚠️  Skipping forward pass test - model creation failed")
+    print("  Skipping forward pass test - model creation failed")
 
 # -
 
-# | **🚨 CHECKPOINT 3**: Please run the above cell and report back:
+# | ** CHECKPOINT 3**: Please run the above cell and report back:
 # | 1. Where exactly does the forward pass fail? (Look for the last successful print before the error)
 # | 2. What are the tensor shapes right before the error?
 # | 3. What is the exact error message?
@@ -2833,15 +2833,15 @@ def train_model():
     print(f"Model: {total_params:,} parameters")
 
 #-
-# | ## 🏗️ Comprehensive Model Architecture Visualization
+# | ##  Comprehensive Model Architecture Visualization
 # | Deep architectural analysis with multiple visualization perspectives
 
 def visualize_model_architecture_comprehensive(model, sample_input_near, sample_input_far):
     print("\n" + "="*80)
-    print("🏗️ COMPREHENSIVE MODEL ARCHITECTURE VISUALIZATION")
+    print(" COMPREHENSIVE MODEL ARCHITECTURE VISUALIZATION")
     print("="*80)
 
-    print("\n📋 1. DETAILED MODEL SUMMARY")
+    print("\n 1. DETAILED MODEL SUMMARY")
     print("-" * 50)
     try:
         def count_parameters(model):
@@ -2871,7 +2871,7 @@ def visualize_model_architecture_comprehensive(model, sample_input_near, sample_
     except Exception as e:
         print(f"Error in model summary: {e}")
 
-    print(f"\n📊 2. COMPONENT ARCHITECTURE ANALYSIS")
+    print(f"\n 2. COMPONENT ARCHITECTURE ANALYSIS")
     print("-" * 50)
 
     component_analysis = {}
@@ -2893,7 +2893,7 @@ def visualize_model_architecture_comprehensive(model, sample_input_near, sample_
             percentage = (comp_info['total_params'] / total_params) * 100
             print(f"{comp_name:<25} {comp_info['count']:>3} instances {comp_info['total_params']:>12,} params ({percentage:>5.1f}%)")
 
-    print(f"\n🌳 3. MODEL HIERARCHY TREE")
+    print(f"\n 3. MODEL HIERARCHY TREE")
     print("-" * 50)
 
     def print_hierarchy(module, prefix="", depth=0, max_depth=3):
@@ -2906,13 +2906,13 @@ def visualize_model_architecture_comprehensive(model, sample_input_near, sample_
         if depth == 0:
             print(f"{prefix}{module_name} ({params:,} params)")
         else:
-            print(f"{prefix}├── {module_name} ({params:,} params)")
+            print(f"{prefix} {module_name} ({params:,} params)")
 
         if hasattr(module, 'children'):
             children = list(module.children())
             for i, child in enumerate(children):
                 is_last = (i == len(children) - 1)
-                next_prefix = prefix + ("    " if depth == 0 else ("│   " if not is_last else "    "))
+                next_prefix = prefix + ("    " if depth == 0 else ("   " if not is_last else "    "))
                 print_hierarchy(child, next_prefix, depth + 1, max_depth)
 
     print_hierarchy(model)
@@ -2931,18 +2931,18 @@ except Exception as e:
     component_analysis = {}
 
 #-
-# | ## 🔄 Computation Graph Visualization
+# | ##  Computation Graph Visualization
 
 def create_computation_graph(model, sample_near, sample_far):
     print("\n" + "="*80)
-    print("🔄 COMPUTATION GRAPH VISUALIZATION")
+    print(" COMPUTATION GRAPH VISUALIZATION")
     print("="*80)
 
     try:
         sample_near.requires_grad_(True)
         sample_far.requires_grad_(True)
 
-        print("\n📊 Generating computation graph...")
+        print("\n Generating computation graph...")
         output = model(sample_near, sample_far)
 
         print("Creating visual computation graph...")
@@ -2952,7 +2952,7 @@ def create_computation_graph(model, sample_near, sample_far):
             graph.format = 'png'
             graph_path = 'computation_graph'
             graph.render(graph_path, cleanup=True)
-            print(f"✅ Computation graph saved as {graph_path}.png")
+            print(f" Computation graph saved as {graph_path}.png")
 
             print(f"\nGraph Information:")
             print(f"Output shape: {output.shape}")
@@ -2962,7 +2962,7 @@ def create_computation_graph(model, sample_near, sample_far):
         except Exception as e:
             print(f"torchviz visualization failed: {e}")
 
-            print("\n📈 Manual Computation Analysis:")
+            print("\n Manual Computation Analysis:")
 
             def analyze_computation_path(tensor, visited=None, depth=0):
                 if visited is None:
@@ -3000,11 +3000,11 @@ except Exception as e:
     print(f"Computation graph creation error: {e}")
 
 #-
-# | ## 🎯 Attention Mechanism Visualization
+# | ##  Attention Mechanism Visualization
 
 def visualize_attention_mechanisms(model):
     print("\n" + "="*80)
-    print("🎯 ATTENTION MECHANISM VISUALIZATION")
+    print(" ATTENTION MECHANISM VISUALIZATION")
     print("="*80)
 
     try:
@@ -3013,11 +3013,11 @@ def visualize_attention_mechanisms(model):
             if 'attention' in name.lower() or 'attn' in name.lower():
                 attention_modules.append((name, module))
 
-        print(f"\n🔍 Found {len(attention_modules)} attention modules:")
+        print(f"\n Found {len(attention_modules)} attention modules:")
         for i, (name, module) in enumerate(attention_modules):
             print(f"{i+1:2d}. {name:<50} {type(module).__name__}")
 
-        print(f"\n📊 ATTENTION ARCHITECTURE ANALYSIS")
+        print(f"\n ATTENTION ARCHITECTURE ANALYSIS")
         print("-" * 50)
 
         cross_attention_count = 0
@@ -3062,15 +3062,15 @@ except Exception as e:
     attention_modules = []
 
 #-
-# | ## 📐 Model Topology & Data Flow Analysis
+# | ##  Model Topology & Data Flow Analysis
 
 def analyze_model_topology(model):
     print("\n" + "="*80)
-    print("📐 MODEL TOPOLOGY & DATA FLOW ANALYSIS")
+    print(" MODEL TOPOLOGY & DATA FLOW ANALYSIS")
     print("="*80)
 
     try:
-        print(f"\n📏 DEPTH ANALYSIS")
+        print(f"\n DEPTH ANALYSIS")
         print("-" * 30)
 
         def get_max_depth(module, current_depth=0):
@@ -3081,7 +3081,7 @@ def analyze_model_topology(model):
         max_depth = get_max_depth(model)
         print(f"Maximum Model Depth: {max_depth} layers")
 
-        print(f"\n🔄 SKIP CONNECTION ANALYSIS")
+        print(f"\n SKIP CONNECTION ANALYSIS")
         print("-" * 35)
 
         skip_connections = 0
@@ -3097,7 +3097,7 @@ def analyze_model_topology(model):
         print(f"Skip Connections: {skip_connections}")
         print(f"Residual Blocks: {residual_blocks}")
 
-        print(f"\n📊 DIMENSION FLOW ANALYSIS")
+        print(f"\n DIMENSION FLOW ANALYSIS")
         print("-" * 35)
 
         try:
@@ -3143,7 +3143,7 @@ def analyze_model_topology(model):
         except Exception as e:
             print(f"Dimension analysis error: {e}")
 
-        print(f"\n📊 PARAMETER DISTRIBUTION")
+        print(f"\n PARAMETER DISTRIBUTION")
         print("-" * 35)
 
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
@@ -3196,18 +3196,18 @@ except Exception as e:
     print(f"Model topology analysis error: {e}")
 
 #-
-# | ## 🔬 Forward Pass Flow Visualization
+# | ##  Forward Pass Flow Visualization
 
 def visualize_forward_pass_flow(model):
     print("\n" + "="*80)
-    print("🔬 FORWARD PASS FLOW VISUALIZATION")
+    print(" FORWARD PASS FLOW VISUALIZATION")
     print("="*80)
 
     try:
         sample_near = torch.randn(1, 3, cfg.IMG_SIZE, cfg.IMG_SIZE).to(cfg.DEVICE)
         sample_far = torch.randn(1, 3, cfg.IMG_SIZE, cfg.IMG_SIZE).to(cfg.DEVICE)
 
-        print(f"\n📊 TRACING FORWARD PASS")
+        print(f"\n TRACING FORWARD PASS")
         print("-" * 30)
 
         execution_order = []
@@ -3248,11 +3248,11 @@ def visualize_forward_pass_flow(model):
         for hook in hooks:
             hook.remove()
 
-        print(f"✅ Forward pass completed")
+        print(f" Forward pass completed")
         print(f"Final output shape: {output.shape}")
         print(f"Total modules executed: {len(execution_order)}")
 
-        print(f"\n🔄 EXECUTION FLOW (First 20 modules)")
+        print(f"\n EXECUTION FLOW (First 20 modules)")
         print("-" * 50)
         for i, module_name in enumerate(execution_order[:20]):
             print(f"{i+1:2d}. {module_name}")
@@ -3260,7 +3260,7 @@ def visualize_forward_pass_flow(model):
         if len(execution_order) > 20:
             print(f"... and {len(execution_order) - 20} more modules")
 
-        print(f"\n📊 ACTIVATION STATISTICS (Key Modules)")
+        print(f"\n ACTIVATION STATISTICS (Key Modules)")
         print("-" * 50)
 
         key_modules = [name for name in activation_stats.keys()
@@ -3273,7 +3273,7 @@ def visualize_forward_pass_flow(model):
                 print(f"  Shape: {stats['shape']}, Mean: {stats['mean']:.4f}, Std: {stats['std']:.4f}")
                 print(f"  Range: [{stats['min']:.4f}, {stats['max']:.4f}], Zeros: {stats['zeros']}")
 
-        print(f"\n📈 CREATING FLOW DIAGRAM")
+        print(f"\n CREATING FLOW DIAGRAM")
         print("-" * 30)
 
         flow_stages = [
@@ -3320,11 +3320,11 @@ except Exception as e:
     activation_stats = {}
 
 #-
-# | ## 🎨 Model Architecture Summary Dashboard
+# | ##  Model Architecture Summary Dashboard
 
 def create_architecture_dashboard(model, component_analysis, attention_modules, activation_stats):
     print("\n" + "="*80)
-    print("🎨 MODEL ARCHITECTURE SUMMARY DASHBOARD")
+    print(" MODEL ARCHITECTURE SUMMARY DASHBOARD")
     print("="*80)
 
     try:
@@ -3440,14 +3440,14 @@ Attention Parameters: {sum(sum(p.numel() for p in module.parameters()) for _, mo
         plt.tight_layout()
         plt.show()
 
-        print("✅ Architecture dashboard created successfully")
+        print(" Architecture dashboard created successfully")
 
     except Exception as e:
         print(f"Dashboard creation error: {e}")
 
 try:
     create_architecture_dashboard(model, component_analysis, attention_modules, activation_stats)
-    print("\n🎉 COMPREHENSIVE ARCHITECTURE VISUALIZATION COMPLETE!")
+    print("\n COMPREHENSIVE ARCHITECTURE VISUALIZATION COMPLETE!")
     print("="*80)
 except Exception as e:
     print(f"Architecture dashboard error: {e}")
@@ -3455,12 +3455,12 @@ except Exception as e:
 # | ## 9. Training Pipeline
 
 if 'model' not in locals() or model is None:
-    print("⚠️ Model not available, skipping training section")
+    print(" Model not available, skipping training section")
 else:
-    print("\n🏋️ STARTING TRAINING PIPELINE")
+    print("\n STARTING TRAINING PIPELINE")
     print("=" * 50)
 
-    print("📋 Initializing training components...")
+    print(" Initializing training components...")
 
     import torch.optim as optim
     from torch.optim.lr_scheduler import CosineAnnealingLR
@@ -3469,7 +3469,7 @@ else:
 
     if 'model' in locals() and model is not None:
         model = model.to(cfg.DEVICE)
-        print(f"  ✅ Model moved to device: {cfg.DEVICE}")
+        print(f"   Model moved to device: {cfg.DEVICE}")
 
     if 'optimizer' not in locals():
         optimizer = optim.AdamW(
@@ -3479,20 +3479,20 @@ else:
             betas=(0.9, 0.999),
             eps=1e-8
         )
-        print(f"  ✅ Optimizer initialized with LR={cfg.LR}")
+        print(f"   Optimizer initialized with LR={cfg.LR}")
 
     if 'criterion' not in locals():
         criterion = EnhancedMFIFLoss().to(cfg.DEVICE)
-        print(f"  ✅ Loss function initialized")
+        print(f"   Loss function initialized")
 
     if 'scheduler' not in locals():
         scheduler = CosineAnnealingLR(optimizer, T_max=cfg.EPOCHS, eta_min=1e-7)
-        print(f"  ✅ Scheduler initialized")
+        print(f"   Scheduler initialized")
 
     if cfg.USE_AMP:
         if 'scaler' not in locals():
             scaler = GradScaler()
-            print(f"  ✅ AMP Scaler initialized")
+            print(f"   AMP Scaler initialized")
     else:
         scaler = None
 
@@ -3506,9 +3506,9 @@ else:
             )
             wandb.watch(model, log_freq=100)
             wandb_initialized = True
-            print(f"  ✅ W&B initialized for training tracking")
+            print(f"   W&B initialized for training tracking")
         except Exception as e:
-            print(f"  ⚠️ W&B initialization failed: {e}")
+            print(f"   W&B initialization failed: {e}")
             cfg.USE_WANDB = False
             wandb_initialized = False
 
@@ -3672,7 +3672,7 @@ def evaluate_model(model, test_loader):
 # | ## 11. Comprehensive Training Visualization & Results Analysis
 
 def visualize_training_results(model, train_loader, val_loader):
-    print("\n🎨 COMPREHENSIVE TRAINING RESULTS VISUALIZATION")
+    print("\n COMPREHENSIVE TRAINING RESULTS VISUALIZATION")
     print("=" * 60)
 
     model.eval()
@@ -3688,7 +3688,7 @@ def visualize_training_results(model, train_loader, val_loader):
         fused_val = model(near_val, far_val)
 
         fig, axes = plt.subplots(4, 6, figsize=(24, 16))
-        fig.suptitle('🎯 Hybrid Transformer MFIF: Training Results & Fusion Examples', fontsize=18, fontweight='bold')
+        fig.suptitle(' Hybrid Transformer MFIF: Training Results & Fusion Examples', fontsize=18, fontweight='bold')
 
         mean = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1).to(cfg.DEVICE)
         std = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1).to(cfg.DEVICE)
@@ -3732,7 +3732,7 @@ def visualize_training_results(model, train_loader, val_loader):
             ax.axis('off')
 
         axes[0, 5].axis('off')
-        axes[0, 5].text(0.1, 0.9, 'Model Performance:\n\n• Architecture: Hybrid\n  (CrossViT + Focal)\n• Synthetic Data: 100x\n• Transfer Learning: ✅\n• Focus-Aware: ✅',
+        axes[0, 5].text(0.1, 0.9, 'Model Performance:\n\n• Architecture: Hybrid\n  (CrossViT + Focal)\n• Synthetic Data: 100x\n• Transfer Learning: \n• Focus-Aware: ',
                        transform=axes[0, 5].transAxes, fontsize=11, verticalalignment='top',
                        bbox=dict(boxstyle='round', facecolor='lightgreen', alpha=0.8))
 
@@ -3785,18 +3785,18 @@ Higher = Better Focus
                         bbox=dict(boxstyle='round', facecolor='lightyellow', alpha=0.8))
 
         axes[3, 0].axis('off')
-        insights = """🔍 Training Insights:
+        insights = """ Training Insights:
 
-✅ Synthetic Data Generation
+ Synthetic Data Generation
    24 → 2000+ training pairs
 
-✅ Focus-Aware Architecture
+ Focus-Aware Architecture
    CrossViT + Focal Transformer
 
-✅ Heavy Regularization
+ Heavy Regularization
    Dropout, Mixup, Weight Decay
 
-✅ Transfer Learning
+ Transfer Learning
    Pre-trained ViT backbone
 """
         axes[3, 0].text(0.05, 0.95, insights, transform=axes[3, 0].transAxes, fontsize=10,
@@ -3808,7 +3808,7 @@ Higher = Better Focus
     return fused_train, fused_val
 
 def generate_fusion_comparison_grid():
-    print("\n🔬 DETAILED FUSION QUALITY ANALYSIS")
+    print("\n DETAILED FUSION QUALITY ANALYSIS")
     print("-" * 50)
 
     val_samples = []
@@ -3821,14 +3821,14 @@ def generate_fusion_comparison_grid():
             break
 
     if not val_samples:
-        print("❌ No validation samples available")
+        print(" No validation samples available")
         return
 
     fig, axes = plt.subplots(len(val_samples), 4, figsize=(16, 4*len(val_samples)))
     if len(val_samples) == 1:
         axes = axes.reshape(1, -1)
 
-    fig.suptitle('🎯 Detailed Multi-Focus Image Fusion Results', fontsize=16, fontweight='bold')
+    fig.suptitle(' Detailed Multi-Focus Image Fusion Results', fontsize=16, fontweight='bold')
 
     mean = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
     std = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
@@ -3882,14 +3882,14 @@ if __name__ == "__main__":
                 'focal_level': cfg.FOCAL_LEVEL,
             }
         }, 'hybrid_transformer_mfif_model.pth')
-        print("✅ Model saved as 'hybrid_transformer_mfif_model.pth'")
+        print(" Model saved as 'hybrid_transformer_mfif_model.pth'")
 
-        print(f"\n🎉 TRAINING COMPLETE!")
+        print(f"\n TRAINING COMPLETE!")
         print(f"Model saved and ready for inference on another Kaggle kernel.")
         print(f"=" * 60)
 
     except Exception as e:
-        print(f"❌ Error during training: {e}")
+        print(f" Error during training: {e}")
         import traceback
         traceback.print_exc()
         print("Please check your configuration and try again.")

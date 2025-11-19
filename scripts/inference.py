@@ -1,14 +1,14 @@
 # | # HybridTransformer Multi-Focus Image Fusion - Inference & Evaluation
 # | This notebook loads a pre-trained HybridTransformer model and performs inference and evaluation.
 # |
-# | ## 🔗 Project Links
-# | - **📁 Source Code**: [GitHub Repository](https://github.com/DivitMittal/HybridTransformer-MFIF)
-# | - **🚀 Live Demo**: [HuggingFace Spaces](https://huggingface.co/spaces/divitmittal/HybridTransformer-MFIF)
-# | - **🤗 Model Repository**: [HuggingFace Model](https://huggingface.co/divitmittal/HybridTransformer-MFIF)
-# | - **📊 Kaggle Model**: [Kaggle Model Page](https://www.kaggle.com/models/divitmittal/hybridtransformer-model)
-# | - **📊 Kaggle Notebook**: [Training Pipeline](https://www.kaggle.com/code/divitmittal/hybrid-transformer-mfif)
-# | - **📊 Kaggle Inference/Evaluation Notebook**: [Inference & Evaluation](https://www.kaggle.com/code/divitmittal/hybridtransformer-mfif-inference-evaluation)
-# | - **📦 Dataset**: [Lytro Multi-Focus Dataset on Kaggle](https://www.kaggle.com/datasets/divitmittal/lytro-multi-focal-images)
+# | ##  Project Links
+# | - ** Source Code**: [GitHub Repository](https://github.com/DivitMittal/HybridTransformer-MFIF)
+# | - ** Live Demo**: [HuggingFace Spaces](https://huggingface.co/spaces/divitmittal/HybridTransformer-MFIF)
+# | - ** Model Repository**: [HuggingFace Model](https://huggingface.co/divitmittal/HybridTransformer-MFIF)
+# | - ** Kaggle Model**: [Kaggle Model Page](https://www.kaggle.com/models/divitmittal/hybridtransformer-model)
+# | - ** Kaggle Notebook**: [Training Pipeline](https://www.kaggle.com/code/divitmittal/hybrid-transformer-mfif)
+# | - ** Kaggle Inference/Evaluation Notebook**: [Inference & Evaluation](https://www.kaggle.com/code/divitmittal/hybridtransformer-mfif-inference-evaluation)
+# | - ** Dataset**: [Lytro Multi-Focus Dataset on Kaggle](https://www.kaggle.com/datasets/divitmittal/lytro-multi-focal-images)
 
 # | ## 1. Setup and Installation
 
@@ -22,21 +22,21 @@ import math
 from pathlib import Path
 import matplotlib.pyplot as plt
 
-print("✅ Basic Python libraries imported successfully")
-print(f"📦 NumPy version: {np.__version__}")
-print(f"🖼️  Matplotlib backend: {plt.get_backend()}")
+print(" Basic Python libraries imported successfully")
+print(f" NumPy version: {np.__version__}")
+print(f"  Matplotlib backend: {plt.get_backend()}")
 
 # -
 # | ### Progress Bar Setup
 try:
     from tqdm.notebook import tqdm
 
-    print("✅ Using Jupyter notebook tqdm for enhanced progress bars")
+    print(" Using Jupyter notebook tqdm for enhanced progress bars")
     TQDM_TYPE = "notebook"
 except ImportError:
     from tqdm import tqdm
 
-    print("✅ Using standard tqdm for progress bars")
+    print(" Using standard tqdm for progress bars")
     TQDM_TYPE = "standard"
 
 # -
@@ -48,16 +48,16 @@ from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 import torchvision.models as models
 
-print("✅ PyTorch framework imported successfully")
-print(f"🔥 PyTorch version: {torch.__version__}")
-print(f"🎯 CUDA available: {torch.cuda.is_available()}")
+print(" PyTorch framework imported successfully")
+print(f" PyTorch version: {torch.__version__}")
+print(f" CUDA available: {torch.cuda.is_available()}")
 if torch.cuda.is_available():
-    print(f"🚀 GPU device: {torch.cuda.get_device_name(0)}")
+    print(f" GPU device: {torch.cuda.get_device_name(0)}")
     print(
-        f"💾 GPU memory: {torch.cuda.get_device_properties(0).total_memory / 1024**3:.1f} GB"
+        f" GPU memory: {torch.cuda.get_device_properties(0).total_memory / 1024**3:.1f} GB"
     )
 else:
-    print("💻 Running on CPU")
+    print(" Running on CPU")
 
 # -
 # | ### Computer Vision Libraries
@@ -65,9 +65,9 @@ from skimage.metrics import structural_similarity as skimage_ssim
 from skimage.metrics import peak_signal_noise_ratio as psnr
 import cv2
 
-print("✅ Computer vision libraries loaded")
-print("🔬 scikit-image: SSIM/PSNR metrics available")
-print("🔬 OpenCV: Additional metrics support enabled")
+print(" Computer vision libraries loaded")
+print(" scikit-image: SSIM/PSNR metrics available")
+print(" OpenCV: Additional metrics support enabled")
 
 # -
 # | ### Environment Configuration
@@ -77,12 +77,12 @@ warnings.filterwarnings("ignore", category=UserWarning)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-print("\n🌟 INFERENCE ENVIRONMENT SETUP COMPLETE")
+print("\n INFERENCE ENVIRONMENT SETUP COMPLETE")
 print("=" * 50)
-print(f"🖥️  Computing device: {device}")
-print(f"🐍 Python environment ready")
-print(f"🔥 PyTorch {torch.__version__} configured")
-print(f"📊 Progress tracking: {TQDM_TYPE}")
+print(f"  Computing device: {device}")
+print(f" Python environment ready")
+print(f" PyTorch {torch.__version__} configured")
+print(f" Progress tracking: {TQDM_TYPE}")
 print("=" * 50)
 
 # | ## 2. HybridTransformer Model Architecture
@@ -176,7 +176,7 @@ class HybridTransformer(nn.Module):
         out = self.conv4(out)
         return out
 
-print("✅ HybridTransformer model architecture defined")
+print(" HybridTransformer model architecture defined")
 
 # -
 # | ## 3. Configuration for Inference
@@ -206,10 +206,10 @@ class InferenceConfig:
             for alt_path in alt_paths:
                 if Path(alt_path).exists():
                     self.DATA_ROOT = alt_path
-                    print(f"🔄 Updated DATA_ROOT to: {self.DATA_ROOT}")
+                    print(f" Updated DATA_ROOT to: {self.DATA_ROOT}")
                     break
             else:
-                print(f"⚠️  Warning: DATA_ROOT not found at {self.DATA_ROOT}")
+                print(f"  Warning: DATA_ROOT not found at {self.DATA_ROOT}")
 
         if not Path(self.MODEL_PATH).exists():
             alt_model_paths = [
@@ -222,20 +222,20 @@ class InferenceConfig:
             for alt_path in alt_model_paths:
                 if Path(alt_path).exists():
                     self.MODEL_PATH = alt_path
-                    print(f"🔄 Updated MODEL_PATH to: {self.MODEL_PATH}")
+                    print(f" Updated MODEL_PATH to: {self.MODEL_PATH}")
                     break
             else:
-                print(f"⚠️  Warning: MODEL_PATH not found at {self.MODEL_PATH}")
+                print(f"  Warning: MODEL_PATH not found at {self.MODEL_PATH}")
 
 cfg = InferenceConfig()
 cfg.__post_init__()
 
-print(f"\n⚙️  Inference configuration initialized:")
-print(f"   📁 Data root: {cfg.DATA_ROOT}")
-print(f"   📄 Model path: {cfg.MODEL_PATH}")
-print(f"   📦 Batch size: {cfg.BATCH_SIZE}")
-print(f"   🎯 Device: {cfg.DEVICE}")
-print(f"   🔀 Fusion scheme: {['MAX', 'SUM', 'MEAN'][cfg.FUSE_SCHEME]}")
+print(f"\n  Inference configuration initialized:")
+print(f"    Data root: {cfg.DATA_ROOT}")
+print(f"    Model path: {cfg.MODEL_PATH}")
+print(f"    Batch size: {cfg.BATCH_SIZE}")
+print(f"    Device: {cfg.DEVICE}")
+print(f"    Fusion scheme: {['MAX', 'SUM', 'MEAN'][cfg.FUSE_SCHEME]}")
 
 # -
 # | ## 4. Dataset for Inference
@@ -259,7 +259,7 @@ class LytroInferenceDataset(Dataset):
                     }
                 )
 
-        print(f"📊 Loaded {len(self.image_pairs)} image pairs for inference")
+        print(f" Loaded {len(self.image_pairs)} image pairs for inference")
 
     def __len__(self):
         return len(self.image_pairs)
@@ -280,22 +280,22 @@ class LytroInferenceDataset(Dataset):
 # | ## 5. Model Loading
 
 def load_HybridTransformer_model(model_path, config):
-    print(f"🔄 Loading HybridTransformer model from: {model_path}")
+    print(f" Loading HybridTransformer model from: {model_path}")
 
     if not os.path.exists(model_path):
-        print(f"❌ Model file not found: {model_path}")
+        print(f" Model file not found: {model_path}")
         return None
 
     try:
-        print("📥 Loading pretrained ResNet-101...")
+        print(" Loading pretrained ResNet-101...")
         resnet = models.resnet101(weights=models.ResNet101_Weights.IMAGENET1K_V1)
 
         print(
-            f"🏗️  Creating HybridTransformer model (fusion scheme: {['MAX', 'SUM', 'MEAN'][config.FUSE_SCHEME]})..."
+            f"  Creating HybridTransformer model (fusion scheme: {['MAX', 'SUM', 'MEAN'][config.FUSE_SCHEME]})..."
         )
         model = HybridTransformer(resnet, fuse_scheme=config.FUSE_SCHEME)
 
-        print("📂 Loading model weights...")
+        print(" Loading model weights...")
         state_dict = torch.load(model_path, map_location=config.DEVICE)
         model.load_state_dict(state_dict)
 
@@ -305,14 +305,14 @@ def load_HybridTransformer_model(model_path, config):
         total_params = sum(p.numel() for p in model.parameters())
         trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
-        print(f"✅ HybridTransformer model loaded successfully!")
-        print(f"🧠 Total parameters: {total_params:,}")
-        print(f"🎯 Trainable parameters: {trainable_params:,}")
+        print(f" HybridTransformer model loaded successfully!")
+        print(f" Total parameters: {total_params:,}")
+        print(f" Trainable parameters: {trainable_params:,}")
 
         return model
 
     except Exception as e:
-        print(f"❌ Error loading model: {str(e)}")
+        print(f" Error loading model: {str(e)}")
         import traceback
 
         traceback.print_exc()
@@ -479,7 +479,7 @@ class MFIFMetrics:
         }
         return metrics
 
-print("✅ Metrics class defined")
+print(" Metrics class defined")
 
 # -
 # | ## 8. Evaluation Functions
@@ -488,8 +488,8 @@ def evaluate_model(model, data_loader, config):
     model.eval()
     metrics_tracker = MFIFMetrics()
 
-    print("🔬 Starting comprehensive model evaluation...")
-    print("   📊 Computing: PSNR, SSIM, VIF, QABF, SF, EI, MI")
+    print(" Starting comprehensive model evaluation...")
+    print("    Computing: PSNR, SSIM, VIF, QABF, SF, EI, MI")
 
     with torch.no_grad():
         for batch_idx, (near, far) in enumerate(tqdm(data_loader, desc="Evaluating")):
@@ -505,27 +505,27 @@ def evaluate_model(model, data_loader, config):
 
     final_metrics = metrics_tracker.compute()
 
-    print(f"\n📊 Comprehensive Evaluation Results:")
-    print(f"   ┌─ Fidelity Metrics ─────────────")
+    print(f"\n Comprehensive Evaluation Results:")
+    print(f"    Fidelity Metrics ")
     print(
-        f"   │ • PSNR: {final_metrics['PSNR']:.2f} ± {final_metrics['PSNR_std']:.2f} dB"
+        f"    • PSNR: {final_metrics['PSNR']:.2f} ± {final_metrics['PSNR_std']:.2f} dB"
     )
-    print(f"   │ • SSIM: {final_metrics['SSIM']:.4f} ± {final_metrics['SSIM_std']:.4f}")
-    print(f"   │ • VIF:  {final_metrics['VIF']:.4f}")
-    print(f"   ├─ Fusion Quality Metrics ──────")
-    print(f"   │ • QABF: {final_metrics['QABF']:.4f} (gradient preservation)")
-    print(f"   │ • MI:   {final_metrics['MI']:.4f} (information transfer)")
-    print(f"   ├─ Image Quality Metrics ───────")
-    print(f"   │ • SF:   {final_metrics['SF']:.4f} (spatial frequency)")
-    print(f"   │ • EI:   {final_metrics['EI']:.4f} (edge intensity)")
-    print(f"   └────────────────────────────────")
+    print(f"    • SSIM: {final_metrics['SSIM']:.4f} ± {final_metrics['SSIM_std']:.4f}")
+    print(f"    • VIF:  {final_metrics['VIF']:.4f}")
+    print(f"    Fusion Quality Metrics ")
+    print(f"    • QABF: {final_metrics['QABF']:.4f} (gradient preservation)")
+    print(f"    • MI:   {final_metrics['MI']:.4f} (information transfer)")
+    print(f"    Image Quality Metrics ")
+    print(f"    • SF:   {final_metrics['SF']:.4f} (spatial frequency)")
+    print(f"    • EI:   {final_metrics['EI']:.4f} (edge intensity)")
+    print(f"   ")
 
     return final_metrics
 
 def visualize_inference_results(model, data_loader, config, num_samples=4):
     model.eval()
 
-    print("🎨 Generating inference visualizations...")
+    print(" Generating inference visualizations...")
 
     sample_batch = next(iter(data_loader))
     near_batch, far_batch = sample_batch[0][:num_samples].to(
@@ -537,7 +537,7 @@ def visualize_inference_results(model, data_loader, config, num_samples=4):
 
         fig, axes = plt.subplots(3, num_samples, figsize=(4 * num_samples, 12))
         fig.suptitle(
-            "🎯 HybridTransformer Multi-Focus Image Fusion: Inference Results",
+            " HybridTransformer Multi-Focus Image Fusion: Inference Results",
             fontsize=16,
             fontweight="bold",
         )
@@ -556,13 +556,13 @@ def visualize_inference_results(model, data_loader, config, num_samples=4):
         plt.tight_layout()
         plt.show()
 
-    print("✅ Visualization complete!")
+    print(" Visualization complete!")
     return fused_batch
 
 def create_fusion_comparison(model, data_loader, config):
     model.eval()
 
-    print("🔬 Creating fusion comparison...")
+    print(" Creating fusion comparison...")
 
     sample_batch = next(iter(data_loader))
     near, far = sample_batch[0][:2].to(config.DEVICE), sample_batch[1][:2].to(
@@ -575,7 +575,7 @@ def create_fusion_comparison(model, data_loader, config):
 
         fig, axes = plt.subplots(2, 4, figsize=(16, 8))
         fig.suptitle(
-            "🎯 Multi-Focus Image Fusion Comparison", fontsize=16, fontweight="bold"
+            " Multi-Focus Image Fusion Comparison", fontsize=16, fontweight="bold"
         )
 
         def show_img(tensor, ax, title):
@@ -603,14 +603,14 @@ def create_fusion_comparison(model, data_loader, config):
         plt.tight_layout()
         plt.show()
 
-    print("✅ Comparison complete!")
+    print(" Comparison complete!")
 
 # -
 # | ## 9. Main Inference Pipeline
 
 if __name__ == "__main__":
     print("=" * 80)
-    print("🔬 HybridTransformer MULTI-FOCUS IMAGE FUSION - INFERENCE PIPELINE")
+    print(" HybridTransformer MULTI-FOCUS IMAGE FUSION - INFERENCE PIPELINE")
     print("=" * 80)
 
     try:
@@ -619,13 +619,13 @@ if __name__ == "__main__":
         if torch.cuda.is_available():
             torch.cuda.manual_seed(cfg.SEED)
 
-        print(f"🎲 Random seed set to: {cfg.SEED}")
+        print(f" Random seed set to: {cfg.SEED}")
 
         inference_transform = transforms.Compose(
             [transforms.ToTensor(), transforms.Normalize(mean=cfg.MEAN, std=cfg.STD)]
         )
 
-        print("\n📊 Creating inference dataset...")
+        print("\n Creating inference dataset...")
         inference_dataset = LytroInferenceDataset(
             root_dir=cfg.DATA_ROOT, transform=inference_transform
         )
@@ -638,28 +638,28 @@ if __name__ == "__main__":
             pin_memory=torch.cuda.is_available(),
         )
 
-        print(f"✅ Inference dataset ready: {len(inference_dataset)} samples")
+        print(f" Inference dataset ready: {len(inference_dataset)} samples")
 
-        print("\n🔄 Loading HybridTransformer model...")
+        print("\n Loading HybridTransformer model...")
         model = load_HybridTransformer_model(cfg.MODEL_PATH, cfg)
 
         if model is None:
-            print("❌ Could not load HybridTransformer model. Exiting...")
+            print(" Could not load HybridTransformer model. Exiting...")
             exit(1)
 
-        print("\n🔬 Running model evaluation...")
+        print("\n Running model evaluation...")
         metrics_results = evaluate_model(model, inference_loader, cfg)
 
-        print("\n🎨 Generating visualizations...")
+        print("\n Generating visualizations...")
         fused_examples = visualize_inference_results(model, inference_loader, cfg)
         create_fusion_comparison(model, inference_loader, cfg)
 
-        print(f"\n🎊 INFERENCE COMPLETE!")
+        print(f"\n INFERENCE COMPLETE!")
         print(f"=" * 80)
 
         fig, axes = plt.subplots(2, 2, figsize=(16, 12))
         fig.suptitle(
-            "🎊 HybridTransformer Inference Summary", fontsize=18, fontweight="bold"
+            " HybridTransformer Inference Summary", fontsize=18, fontweight="bold"
         )
 
         fidelity_metrics = ["PSNR (dB)", "SSIM × 100", "VIF × 100"]
@@ -715,23 +715,23 @@ if __name__ == "__main__":
             )
 
         axes[1, 0].axis("off")
-        model_summary = f"""🎯 MODEL SUMMARY:
+        model_summary = f""" MODEL SUMMARY:
 
-🚀 Architecture:
+ Architecture:
   • HybridTransformer (Image Fusion CNN)
   • ResNet-101 Feature Extractor
   • Fusion Scheme: {['MAX', 'SUM', 'MEAN'][cfg.FUSE_SCHEME]}
   • Parameters: {sum(p.numel() for p in model.parameters()):,}
 
-📊 Dataset:
+ Dataset:
   • Inference samples: {len(inference_dataset)}
   • Lytro Multi-Focus Dataset
 
-🏆 Key Metrics:
+ Key Metrics:
   • PSNR: {metrics_results['PSNR']:.2f} dB
   • SSIM: {metrics_results['SSIM']:.4f}
   • QABF: {metrics_results['QABF']:.4f}
-  • Quality: {'🟢 Excellent' if metrics_results['PSNR'] > 25 else '🟡 Good'}
+  • Quality: {' Excellent' if metrics_results['PSNR'] > 25 else ' Good'}
         """
 
         axes[1, 0].text(
@@ -753,26 +753,26 @@ if __name__ == "__main__":
         plt.tight_layout()
         plt.show()
 
-        print(f"\n🎯 Final Performance Summary:")
-        print(f"   📊 PSNR: {metrics_results['PSNR']:.2f} dB")
-        print(f"   📊 SSIM: {metrics_results['SSIM']:.4f}")
-        print(f"   📊 VIF:  {metrics_results['VIF']:.4f}")
-        print(f"   📊 QABF: {metrics_results['QABF']:.4f}")
-        print(f"   📊 MI:   {metrics_results['MI']:.4f}")
-        print(f"   📊 SF:   {metrics_results['SF']:.4f}")
-        print(f"   📊 EI:   {metrics_results['EI']:.4f}")
+        print(f"\n Final Performance Summary:")
+        print(f"    PSNR: {metrics_results['PSNR']:.2f} dB")
+        print(f"    SSIM: {metrics_results['SSIM']:.4f}")
+        print(f"    VIF:  {metrics_results['VIF']:.4f}")
+        print(f"    QABF: {metrics_results['QABF']:.4f}")
+        print(f"    MI:   {metrics_results['MI']:.4f}")
+        print(f"    SF:   {metrics_results['SF']:.4f}")
+        print(f"    EI:   {metrics_results['EI']:.4f}")
         print(
-            f"✅ Model Status: {'Ready for Production!' if metrics_results['PSNR'] > 20 and metrics_results['SSIM'] > 0.6 else 'Consider Further Training'}"
+            f" Model Status: {'Ready for Production!' if metrics_results['PSNR'] > 20 and metrics_results['SSIM'] > 0.6 else 'Consider Further Training'}"
         )
         print(f"=" * 80)
 
     except Exception as e:
-        print(f"\n❌ INFERENCE FAILED: {str(e)}")
+        print(f"\n INFERENCE FAILED: {str(e)}")
         print(f"=" * 50)
 
         import traceback
 
-        print(f"\n📋 Full Error Traceback:")
+        print(f"\n Full Error Traceback:")
         print(f"-" * 50)
         traceback.print_exc()
         print(f"-" * 50)

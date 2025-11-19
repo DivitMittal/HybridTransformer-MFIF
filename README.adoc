@@ -12,37 +12,37 @@ image::logo.png[HybridTransformer MFIF Logo,align="center",width=400]
 image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-check.yml/badge.svg[Nix Flake Check, link="https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-check.yml"]
 image:https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-lock-update.yml/badge.svg[Flake Lock Update, link="https://github.com/DivitMittal/HybridTransformer-MFIF/actions/workflows/flake-lock-update.yml"]
 
-== 🔗 Quick Links
+== Quick Links
 
 [cols="1,3,2", options="header"]
 |===
 | Platform | Description | Link
 
-| 🚀 **HuggingFace Space**
+| **HuggingFace Space**
 | Interactive demo - Try the model online
 | https://huggingface.co/spaces/divitmittal/HybridTransformer-MFIF[Launch Demo]
 
-| 🤗 **HuggingFace Model**
+| **HuggingFace Model**
 | Pre-trained model repository
 | https://huggingface.co/divitmittal/HybridTransformer-MFIF[Download Model]
 
-| 📊 **Kaggle Model**
+| **Kaggle Model**
 | Pre-trained model repository on Kaggle
 | https://www.kaggle.com/models/divitmittal/hybridtransformer-model[Download Model]
 
-| 📊 **Kaggle Kernel/Notebook**
+| **Kaggle Kernel/Notebook**
 | Complete training pipeline & tutorial
 | https://www.kaggle.com/code/divitmittal/hybrid-transformer-mfif[Run on Kaggle]
 
-| 📊 **Kaggle Inference/Evaluation Notebook**
+| **Kaggle Inference/Evaluation Notebook**
 | Inference and evaluation notebook
 | https://www.kaggle.com/code/divitmittal/hybridtransformer-mfif-inference-evaluation[Run on Kaggle]
 
-| 📁 **GitHub Source Code**
+| **GitHub Source Code**
 | Full source code & documentation
 | https://github.com/DivitMittal/HybridTransformer-MFIF[View Code]
 
-| 📦 **Lytro Kaggle Dataset**
+| **Lytro Kaggle Dataset**
 | Training dataset on Kaggle
 | https://www.kaggle.com/datasets/divitmittal/lytro-multi-focal-images[Download Dataset]
 |===
