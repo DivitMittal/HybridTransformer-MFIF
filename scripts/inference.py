@@ -710,7 +710,6 @@ if __name__ == "__main__":
   • PSNR: {metrics_results['PSNR']:.2f} dB
   • SSIM: {metrics_results['SSIM']:.4f}
   • QABF: {metrics_results['QABF']:.4f}
-  • Quality: {' Excellent' if metrics_results['PSNR'] > 25 else ' Good'}
         """
 
         axes[1, 0].text(
@@ -740,9 +739,6 @@ if __name__ == "__main__":
         print(f"    MI:   {metrics_results['MI']:.4f}")
         print(f"    SF:   {metrics_results['SF']:.4f}")
         print(f"    EI:   {metrics_results['EI']:.4f}")
-        print(
-            f" Model Status: {'Ready for Production!' if metrics_results['PSNR'] > 20 and metrics_results['SSIM'] > 0.6 else 'Consider Further Training'}"
-        )
         print(f"=" * 80)
 
     except Exception as e:
