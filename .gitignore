@@ -27,6 +27,7 @@ datasets/lytro*
 *outputs*
 
 ## Tools
-.claude**
-Claude.md
+.claude/
+AGENTS.md
 .mcp*
+.serena*
