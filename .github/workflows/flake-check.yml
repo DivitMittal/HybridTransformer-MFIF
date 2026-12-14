@@ -18,6 +18,8 @@ jobs:
     - uses: DeterminateSystems/nix-installer-action@v21
     - name: Magic Nix Cache(Use GitHub Actions Cache)
       uses: DeterminateSystems/magic-nix-cache-action@main
+      with:
+        use-flakehub: false
     - name: Run nix flake check
       run: nix -vL flake check --impure --all-systems --no-build
     timeout-minutes: 30
